@@ -45,6 +45,9 @@ const CATEGORIES = [
   // 広尾の語彙（国語 大問二の形・自作プリント）: 1回=1単元・和語／慣用句／四字熟語ごとにグループ・対象は赤枠
   { id: 'hiroo', name: '広尾の語彙', icon: '🏫', bulk: true, grouped: true, pick: true, noun: '回',   // pick: 言葉ナビと同じ「選んで印刷」（問題・解答・解説）。解き直しシートは無し
     match: (u) => u.category === 'hiroo-goi' },
+  // 入試注目文章（2027年度・新刊の文章＋設問＋解答解説の小冊子）: 1文章=1単元（2026-11-28〜・scripts/process_nyushi_chumoku.py）
+  { id: 'chumoku', name: '入試注目文章', icon: '📰',
+    match: (u) => u.category === 'nyushi-chumoku' },
   { id: 'ss', name: 'SS特訓', icon: '🎯',
     match: (u) => u.category === 'ss-tokkun' },
   { id: 'shibo',  name: '志望校別特訓', icon: '🔥',
@@ -398,6 +401,7 @@ function unitIcon(u) {
   if (u.category === 'kotoba-navi') return '📗';
   if (u.category === 'ss-tokkun') return '🎯';
   if (u.category === 'hiroo-goi') return '🏫';
+  if (u.category === 'nyushi-chumoku') return '📰';
   return u.category === 'knowledge' ? '✍️' : '📖';
 }
 function unitTag(u) {
@@ -407,6 +411,7 @@ function unitTag(u) {
   if (u.category === 'kotoba-navi') return u.tag || '言葉ナビ';
   if (u.category === 'ss-tokkun') return u.tag || 'SS特訓';
   if (u.category === 'hiroo-goi') return u.tag || '広尾の語彙';
+  if (u.category === 'nyushi-chumoku') return u.tag || '入試注目文章';
   return u.category === 'knowledge' ? '知識の総完成' : '読解';
 }
 

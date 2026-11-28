@@ -1,0 +1,105 @@
+{
+ "id": "注目文章-01-1",
+ "week": "入試注目文章 01",
+ "title": "入試注目文章01 ① 義井優『海のほとりのプラネット』「ゴーヤとチーズの精霊馬」",
+ "category": "nyushi-chumoku",
+ "tag": "読解（新刊の文章）",
+ "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
+ "questionPages": [
+  {
+   "full": "units/注目文章-01-1/q_01.jpg",
+   "small": "units/注目文章-01-1/q_01_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_02.jpg",
+   "small": "units/注目文章-01-1/q_02_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_03.jpg",
+   "small": "units/注目文章-01-1/q_03_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_04.jpg",
+   "small": "units/注目文章-01-1/q_04_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_05.jpg",
+   "small": "units/注目文章-01-1/q_05_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_06.jpg",
+   "small": "units/注目文章-01-1/q_06_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_07.jpg",
+   "small": "units/注目文章-01-1/q_07_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/q_08.jpg",
+   "small": "units/注目文章-01-1/q_08_small.jpg"
+  }
+ ],
+ "answerPages": [
+  {
+   "full": "units/注目文章-01-1/a_18.jpg",
+   "small": "units/注目文章-01-1/a_18_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/a_19.jpg",
+   "small": "units/注目文章-01-1/a_19_small.jpg"
+  },
+  {
+   "full": "units/注目文章-01-1/a_20.jpg",
+   "small": "units/注目文章-01-1/a_20_small.jpg"
+  }
+ ],
+ "questions": [
+  "問一",
+  "問二",
+  "問三"
+ ],
+ "questionGroups": [
+  {
+   "head": "",
+   "labels": [
+    "問一",
+    "問二",
+    "問三"
+   ]
+  }
+ ],
+ "spreads": {
+  "q": [
+   [
+    null,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    null
+   ]
+  ],
+  "a": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    null
+   ]
+  ]
+ }
+}

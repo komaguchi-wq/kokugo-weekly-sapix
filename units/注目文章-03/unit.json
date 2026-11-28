@@ -1,0 +1,151 @@
+{
+ "id": "注目文章-03",
+ "week": "入試注目文章 03",
+ "title": "入試注目文章03 瀧羽麻子『我らが音楽に祝福あれ』",
+ "category": "nyushi-chumoku",
+ "tag": "読解（新刊の文章）",
+ "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
+ "questionPages": [
+  {
+   "full": "units/注目文章-03/q_01.jpg",
+   "small": "units/注目文章-03/q_01_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_02.jpg",
+   "small": "units/注目文章-03/q_02_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_03.jpg",
+   "small": "units/注目文章-03/q_03_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_04.jpg",
+   "small": "units/注目文章-03/q_04_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_05.jpg",
+   "small": "units/注目文章-03/q_05_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_06.jpg",
+   "small": "units/注目文章-03/q_06_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_07.jpg",
+   "small": "units/注目文章-03/q_07_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_08.jpg",
+   "small": "units/注目文章-03/q_08_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_09.jpg",
+   "small": "units/注目文章-03/q_09_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_10.jpg",
+   "small": "units/注目文章-03/q_10_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_11.jpg",
+   "small": "units/注目文章-03/q_11_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_12.jpg",
+   "small": "units/注目文章-03/q_12_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_13.jpg",
+   "small": "units/注目文章-03/q_13_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_14.jpg",
+   "small": "units/注目文章-03/q_14_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/q_15.jpg",
+   "small": "units/注目文章-03/q_15_small.jpg"
+  }
+ ],
+ "answerPages": [
+  {
+   "full": "units/注目文章-03/a_16.jpg",
+   "small": "units/注目文章-03/a_16_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/a_17.jpg",
+   "small": "units/注目文章-03/a_17_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/a_18.jpg",
+   "small": "units/注目文章-03/a_18_small.jpg"
+  },
+  {
+   "full": "units/注目文章-03/a_19.jpg",
+   "small": "units/注目文章-03/a_19_small.jpg"
+  }
+ ],
+ "questions": [
+  "問一",
+  "問二",
+  "問三",
+  "問四"
+ ],
+ "questionGroups": [
+  {
+   "head": "",
+   "labels": [
+    "問一",
+    "問二",
+    "問三",
+    "問四"
+   ]
+  }
+ ],
+ "spreads": {
+  "q": [
+   [
+    null,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14
+   ]
+  ],
+  "a": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ]
+  ]
+ }
+}

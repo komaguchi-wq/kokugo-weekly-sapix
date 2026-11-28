@@ -165,6 +165,7 @@ body {
 .unit-card-color.kanji-kaname { border-left: 6px solid #8e44ad; }
 .unit-card-color.ss-tokkun { border-left: 6px solid #c2274d; }
 .unit-card-color.hiroo-goi { border-left: 6px solid #1f7a8c; }
+.unit-card-color.nyushi-chumoku { border-left: 6px solid #5b6ee1; }
 
 /* 単元カードの正誤棒グラフ（全アプリ共通デザイン） */
 .unit-card-bar {
