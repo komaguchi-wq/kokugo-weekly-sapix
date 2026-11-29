@@ -564,7 +564,19 @@ function renderUnits() {
   } else {
     const groups = {};
     for (const u of units) (groups[u.week] || (groups[u.week] = [])).push(u);
-    const weeks = Object.keys(groups).sort(); // 若い週を上に（他アプリと同じ昇順）
+    // 若い週を上に（他アプリと同じ昇順）。★数字は数として比べる（文字の順だと「第10回」が「第1回」より前に来る＝2026-11-29 SS特訓 第10回で発覚）。
+    //   数字以外の部分は今までどおり文字コード順（ほかのカテゴリの並びは変わらない）。
+    const natKey = (w) => w.split(/(\d+)/).map((t, i) => (i % 2 ? Number(t) : t));
+    const natCmp = (a, b) => {
+      const x = natKey(a), y = natKey(b);
+      for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        if (x[i] === undefined) return -1;
+        if (y[i] === undefined) return 1;
+        if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+      }
+      return 0;
+    };
+    const weeks = Object.keys(groups).sort(natCmp);
     for (const w of weeks) {
       const head = w.replace(/^志望校別特訓\s*/, '');  // カテゴリ名の重複を省く
       html += `<section class="week-group"><h3 class="week-head">${head}</h3>` +
