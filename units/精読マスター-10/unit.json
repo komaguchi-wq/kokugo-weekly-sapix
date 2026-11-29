@@ -23,8 +23,12 @@
    "small": "units/精読マスター-10/q_03_small.jpg"
   },
   {
-   "full": "units/精読マスター-10/q_04_notice.jpg",
-   "small": "units/精読マスター-10/q_04_notice_small.jpg"
+   "full": "units/精読マスター-10/q_04.jpg",
+   "small": "units/精読マスター-10/q_04_small.jpg"
+  },
+  {
+   "full": "units/精読マスター-10/q_05.jpg",
+   "small": "units/精読マスター-10/q_05_small.jpg"
   },
   {
    "full": "units/精読マスター-10/q_06.jpg",
@@ -67,8 +71,12 @@
    "small": "units/精読マスター-10/q_15_small.jpg"
   },
   {
-   "full": "units/精読マスター-10/q_16_notice.jpg",
-   "small": "units/精読マスター-10/q_16_notice_small.jpg"
+   "full": "units/精読マスター-10/q_16.jpg",
+   "small": "units/精読マスター-10/q_16_small.jpg"
+  },
+  {
+   "full": "units/精読マスター-10/q_17.jpg",
+   "small": "units/精読マスター-10/q_17_small.jpg"
   }
  ],
  "answerPages": [
@@ -177,6 +185,10 @@
    [
     14,
     15
+   ],
+   [
+    16,
+    17
    ]
   ],
   "a": [
