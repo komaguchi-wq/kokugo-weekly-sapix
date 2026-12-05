@@ -794,6 +794,7 @@ function bindPickBar(cat, list) {
 // ★2026-11-26 広尾の語彙の解説印刷: 1回 = B4横の表裏1枚（2ページ）に必ず収める（ユーザー要望）。
 //   流しこみの2段組だと回によって3ページ目へこぼれるので、ページ箱（style.css .kfit-pg）にカードを割りふる。
 //   画面外で実際に組んで高さを測り、4段（2ページ×2段）に入る一番大きい文字サイズを回ごとに選ぶ。カードは段をまたがない。
+const MCW = 6;
 const KFIT = { fmax: 1.09, fmin: 0.70, step: 0.985, slack: 0.97 };   // 文字サイズ＝ページ箱の幅に対する cqw（1.09 ≒ B4横で 10.5pt）
 function kfitUnit(unit) { return !!(unit && unit.category === 'hiroo-goi'); }
 function kfitSupported() {
@@ -816,6 +817,7 @@ function kfitBuild(html, forceTwo, note) {
       if (!cards.length) return;
       const t = dm.querySelector('.dtitle');
       const title = (t ? t.textContent : '') + (note ? `　${note}` : '');
+      const mc = dm.querySelector('.bm-w') ? MCW : 4;   // 文脈で選ぶ（三つの言葉に例文3つずつ）は量が多い＝4ページ（B4横2枚の表裏）まで
       col.innerHTML = cards.join('');
       const els = Array.from(col.children);
       // 文字サイズ f で段に割りふる。入りきれば [[段ごとのカード番号]…]、入らなければ null
@@ -838,18 +840,18 @@ function kfitBuild(html, forceTwo, note) {
       let f = KFIT.fmax, cols = null;
       if (!forceTwo) cols = layout(f, 2);            // 絞り込みで少ないときは1ページ
       while (!cols) {
-        cols = layout(f, 4);
+        cols = layout(f, mc);
         if (cols || f <= KFIT.fmin) break;
         f = Math.max(KFIT.fmin, f * KFIT.step);
       }
       if (!cols) {   // 下限でも入らない（ふつうは起きない）: 4段に均等に割って流す
         console.warn('kfit: 入りきらない', title);
-        cols = [[], [], [], []];
-        els.forEach((_, i) => cols[Math.min(3, Math.floor(i * 4 / els.length))].push(i));
+        cols = Array.from({ length: mc }, () => []);
+        els.forEach((_, i) => cols[Math.min(mc - 1, Math.floor(i * mc / els.length))].push(i));
       }
-      const nPages = forceTwo ? 2 : Math.ceil(cols.length / 2);
+      const nPages = forceTwo ? mc / 2 : Math.ceil(cols.length / 2);
       for (let p = 0; p < nPages; p++) {
-        const side = nPages > 1 ? `<span class="kfit-side">${p === 0 ? '表' : '裏'} ${p + 1} / ${nPages}</span>` : '';
+        const side = nPages > 1 ? `<span class="kfit-side">${p % 2 === 0 ? '表' : '裏'} ${p + 1} / ${nPages}</span>` : '';
         const colHTML = (k, cls) => `<div class="kfit-col ${cls}">${(cols[p * 2 + k] || []).map((i) => cards[i]).join('')}</div>`;
         out.push(`<div class="kfit-pg"><div class="kfit-in" style="font-size:${f.toFixed(4)}cqw"><div class="kfit-head">${side}${kfitEsc(title)}</div>${colHTML(0, 'kfit-l')}${colHTML(1, 'kfit-r')}</div></div>`);
       }

@@ -669,3 +669,21 @@ body {
 .kfit-in .dg-why { margin: .1em 0 0 1.3em; text-indent: -1.3em; font-size: .92em; color: #444; }
 .kfit-in .dg-why::before { content: "◆ "; color: #e0891a; }
 .kfit-in .hint { border: 1px solid #e8d9c3; border-left: .28em solid #e0891a; border-radius: .5em; padding: .25em .8em; margin-top: .35em; background: #fff; }
+
+/* 文脈で選ぶ（HG-C）の解説: 三つの言葉それぞれの小さな見出し。答え=赤・ほか=灰 */
+.kaisetsu .dg-kanji.bm-k { font-size: 19px; letter-spacing: .04em; }
+.kaisetsu .bm-w:not(.bm-ans) .bm-k em { color: #555; }
+.kaisetsu .bm-w.bm-ans { border-color: #e6b0aa; background: #fffaf9; }
+.kfit-in .dg-kanji.bm-k { font-size: 1.12em; letter-spacing: .03em; }
+.kfit-in .bm-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45em; margin: .3em 0 0; }
+.kfit-in .bm-3 .dg-word { margin: 0; padding: .2em .55em .3em; }
+.kfit-in .bm-3 .dg-head > span { margin-right: .5em; }
+@media (min-width: 900px) {
+  .kaisetsu .bm-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kaisetsu .bm-3 .dg-word { margin: 0; }
+}
+.kfit-in .bm-w:not(.bm-ans) .bm-k em { color: #555; }
+@media print {
+  #print-overlay-body .kaisetsu-print .dg-kanji.bm-k { font-size: 11pt; }
+  #print-overlay-body .kaisetsu-print .bm-w:not(.bm-ans) .bm-k em { color: #555 !important; }
+}
