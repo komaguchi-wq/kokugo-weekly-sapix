@@ -1,0 +1,81 @@
+{
+ "id": "注目文章-04-2",
+ "week": "入試注目文章 04",
+ "title": "入試注目文章04 ② 外山美樹『「がんばれない」心で何が起きているか』",
+ "category": "nyushi-chumoku",
+ "tag": "読解（新刊の文章）",
+ "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
+ "questionPages": [
+  {
+   "full": "units/注目文章-04-2/q_08.jpg",
+   "small": "units/注目文章-04-2/q_08_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/q_09.jpg",
+   "small": "units/注目文章-04-2/q_09_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/q_10.jpg",
+   "small": "units/注目文章-04-2/q_10_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/q_11.jpg",
+   "small": "units/注目文章-04-2/q_11_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/q_12.jpg",
+   "small": "units/注目文章-04-2/q_12_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/q_13.jpg",
+   "small": "units/注目文章-04-2/q_13_small.jpg"
+  }
+ ],
+ "answerPages": [
+  {
+   "full": "units/注目文章-04-2/a_16.jpg",
+   "small": "units/注目文章-04-2/a_16_small.jpg"
+  },
+  {
+   "full": "units/注目文章-04-2/a_17.jpg",
+   "small": "units/注目文章-04-2/a_17_small.jpg"
+  }
+ ],
+ "questions": [
+  "問一",
+  "問二",
+  "問三"
+ ],
+ "questionGroups": [
+  {
+   "head": "",
+   "labels": [
+    "問一",
+    "問二",
+    "問三"
+   ]
+  }
+ ],
+ "spreads": {
+  "q": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ]
+  ],
+  "a": [
+   [
+    0,
+    1
+   ]
+  ]
+ }
+}
