@@ -15,9 +15,13 @@
   {
    "full": "units/KY-127/ap_1.jpg",
    "small": "units/KY-127/ap_1_small.jpg"
+  },
+  {
+   "full": "units/KY-127/solved_2026-12-08_01.jpg",
+   "small": "units/KY-127/solved_2026-12-08_01_small.jpg"
   }
  ],
- "hasSolved": false,
+ "hasSolved": true,
  "questionGroups": [
   {
    "head": "",
