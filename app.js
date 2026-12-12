@@ -1575,6 +1575,52 @@ function drawExSheet(items, numFrom, headL, headR, withAnswers) {
   return cc.toDataURL('image/jpeg', 0.9);
 }
 
+// ランダムテストの解説: 出た問題の解説カードを、元の単元の解説（units/{id}/kaisetsu.html）から問題の順に集める。
+//   中身は元の解説と同じ。見出しの番号だけテストの番号に付けかえ、元のページと問題番号を右に小さく出す。
+//   1枚のカードが2問ぶん（同音異義語の ㋐㋑・類義語の組 など）のときは1回だけ出して番号を並べる。
+async function randKaisetsuHTML(u) {
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const picked = [], seen = {}, none = [];
+  for (let i = 0; i < u.randItems.length; i++) {
+    const it = u.randItems[i], unit = state.unitCache[it.unitId];
+    let hit = false;
+    if (unit && unit.kaisetsu && window.KaisetsuFilter) {
+      const url = `units/${unit.id}/${unit.kaisetsu}`;
+      if (!_kaisetsuCache[url]) {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (res.ok) _kaisetsuCache[url] = await res.text();
+      }
+      if (_kaisetsuCache[url]) {
+        const box = document.createElement('div');
+        box.innerHTML = _kaisetsuCache[url];
+        const qs = [];
+        questionGroups(unit).forEach((g) => g.labels.forEach((l) => qs.push({ id: g.head ? g.head + l : l, dm: g.head || '', dmLabel: '', group: '', label: l })));
+        KaisetsuFilter.classify(box, qs, new Set([it.key])).cards.forEach((c, ci) => {
+          if (!c.question || !c.ids || !c.ids.includes(it.key)) return;
+          hit = true;
+          const id = unit.id + '#' + ci;
+          if (seen[id]) { seen[id].nums.push(i + 1); return; }
+          picked.push(seen[id] = { nums: [i + 1], card: c.card, unitId: unit.id });
+        });
+      }
+    }
+    if (!hit) none.push(i + 1);
+  }
+  const cards = picked.map((p) => {
+    const qid = p.card.querySelector('.qid');
+    if (qid) {
+      const src = document.createElement('span');
+      src.className = 'type rand-src';
+      src.textContent = `${p.unitId}・${qid.textContent.trim()}`;
+      qid.textContent = p.nums.join('・');
+      (p.card.querySelector('h2') || p.card).appendChild(src);
+    }
+    return p.card.outerHTML;
+  }).join('\n');
+  const noneHTML = none.length ? `<section class="card card-overview"><p>${esc(none.join('・'))} は、元のページに解説がありません。</p></section>` : '';
+  return `<div class="daimon"><h1 class="dtitle">${esc(u.title)}</h1>${cards}${noneHTML}</div>`;
+}
+
 async function openRandSet(cat, batchId, si, btn) {
   commitGrades();
   const b = randLoad(cat).batches.find((x) => x.id === batchId);
@@ -1633,6 +1679,8 @@ async function openRandSet(cat, batchId, si, btn) {
       category: (unitsOf(cat)[0] || {}).category || 'kanji-kaname', questionPages: qPages, answerPages: aPages,
       questionGroups: [{ head: '', labels: items.map((_, i) => String(i + 1)) }], reviewItems, print2up: false,
       randRef: { cat: cat.id, id: b.id, si },
+      randItems: items.map((it) => ({ unitId: it.unitId, key: it.key })),
+      kaisetsu: items.some((it) => it.unit.kaisetsu) ? 'rand' : '',   // 解説タブ = 出た問題の解説カードを元の単元から集める（randKaisetsuHTML）
     };
     wsmFilter = 'all';
     state.current = unit;
@@ -1771,7 +1819,7 @@ function renderPages() {
       `<div class="wsm-page wsm-kaisetsu-wrap" data-pt="k" style="display:none" id="wsm-kaisetsu">
          <div class="wsm-page-label">解説</div>
          <div class="kaisetsu-toolbar">
-           <span class="kaisetsu-toolbar-title">${/^HG-C/.test(u.id) ? '解説（答えを入れた文 → 決め手 → 三つの言葉の意味）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-B/.test(u.id) ? '解説（言葉と読み → 意味と例文 → どんな場面の言葉か → 読むときの手がかり）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-N/.test(u.id) ? '解説（言葉と読み → 意味と例文3つ → どんな気持ちか → 使い方・似た言葉とのちがい）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-S/.test(u.id) ? '解説（言葉と読み → 意味と例文3つ → どんな人か → 使い方・反対の言葉／見方を変えた言葉）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : u.category === 'hiroo-goi' ? '解説（言葉と□の字 → 意味と例文 → どんな場面の言葉か → 使い方・まぎらわしい意味）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : (u.category === 'kanji-kaname' || u.category === 'knowledge' || /知識|語彙/.test(u.tag || '')) ? '解説（決め手の字 → 意味と本の例文 → なぜその字か → 見分け方）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った組だけ・B4横）' : '解説（① 聞き方 → ② 型ごとの見出し → ③ 答えの作り方 → 答え → 今回）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った小問だけ・B4横）'}</span>
+           <span class="kaisetsu-toolbar-title">${u.randRef ? '解説（このテストに出た問題の解説を、元のページから集めたもの。番号はテストの番号・右の小さい字が元のページと問題番号）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-C/.test(u.id) ? '解説（答えを入れた文 → 決め手 → 三つの言葉の意味）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-B/.test(u.id) ? '解説（言葉と読み → 意味と例文 → どんな場面の言葉か → 読むときの手がかり）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-N/.test(u.id) ? '解説（言葉と読み → 意味と例文3つ → どんな気持ちか → 使い方・似た言葉とのちがい）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : /^HG-S/.test(u.id) ? '解説（言葉と読み → 意味と例文3つ → どんな人か → 使い方・反対の言葉／見方を変えた言葉）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : u.category === 'hiroo-goi' ? '解説（言葉と□の字 → 意味と例文 → どんな場面の言葉か → 使い方・まぎらわしい意味）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った問題だけ・B4横）' : (u.category === 'kanji-kaname' || u.category === 'knowledge' || /知識|語彙/.test(u.tag || '')) ? '解説（決め手の字 → 意味と本の例文 → なぜその字か → 見分け方）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った組だけ・B4横）' : '解説（① 聞き方 → ② 型ごとの見出し → ③ 答えの作り方 → 答え → 今回）。右上の「🖨 印刷」で解説を印刷（上の問題選択で絞った小問だけ・B4横）'}</span>
          </div>
          <div class="kaisetsu-target-note" id="wsm-kaisetsu-note" style="display:none"></div>
          <div class="kaisetsu" id="wsm-kaisetsu-body"><p class="kaisetsu-loading">解説を読み込み中…</p></div>
@@ -1787,6 +1835,7 @@ const _kaisetsuCache = {};
 function wsKaisetsuURL() {
   const u = state.current;
   if (!u || !u.kaisetsu) return null;
+  if (u.randRef) return `rand:${u.randRef.cat}:${u.randRef.id}:${u.randRef.si}`;   // ランダムテスト: 出た問題の解説カードを集めたもの（キャッシュの名前）
   return `units/${u.id}/${u.kaisetsu}`;
 }
 async function loadWsKaisetsu() {
@@ -1795,9 +1844,12 @@ async function loadWsKaisetsu() {
   if (!url || !body) return;
   try {
     if (!_kaisetsuCache[url]) {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      _kaisetsuCache[url] = await res.text();
+      if (state.current && state.current.randItems) _kaisetsuCache[url] = await randKaisetsuHTML(state.current);
+      else {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        _kaisetsuCache[url] = await res.text();
+      }
     }
     if (document.getElementById('wsm-kaisetsu-body') === body) {
       body.innerHTML = _kaisetsuCache[url];
@@ -1869,7 +1921,7 @@ async function printWsKaisetsu() {
     printHTML = r.html;
     sub = `${WSM_MODE_SHORT[wsmFilter] || wsmFilter}の解説（${r.kept} / ${r.total} 問）`;
   }
-  const title = `${u.id} ${u.title || ''} 解説`;
+  const title = u.randRef ? `${state.category ? state.category.name + ' ' : ''}${u.title} 解説` : `${u.id} ${u.title || ''} 解説`;
   let style = document.getElementById('dynamic-print-page');
   if (!style) { style = document.createElement('style'); style.id = 'dynamic-print-page'; document.head.appendChild(style); }
   if (kfitUnit(u) && kfitSupported()) {   // ★2026-11-26 広尾の語彙: 表裏1枚のページ箱（kfitBuild）
