@@ -233,6 +233,7 @@ function commitGrades() {
       }
       saveGrades(uid, g);
     }
+    if (u.randRef) randMarkDone(u.randRef);
   } else {
     const g = loadGrades(u.id);
     for (const k of keys) {
@@ -480,6 +481,7 @@ function renderUnits() {
       </div>`;
     const pk = sheetCat ? pickOf(cat) : null;
     if (sheetCat) html += pickBarHTML(cat, pk, noun);
+    if (RAND_CFG[cat.id]) html += randBarHTML(cat);
     const bulkCard0 = (u) => {
       if (!pk || !pk.on) return bulkCard(u);
       const on = pk.sel.has(u.id);
@@ -591,6 +593,7 @@ function renderUnits() {
       openUnit(c.dataset.id);
     }));
   bindPickBar(cat, list);
+  if (RAND_CFG[cat.id]) bindRandBar(cat, list);
   list.querySelectorAll('[data-grp-toggle]').forEach((h) =>
     h.addEventListener('click', () => {
       const key = grpKeys[+h.dataset.grpToggle];
@@ -998,6 +1001,7 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, REVIEW_W, REVIEW_H);
   const n = items.length;
+  const numFrom = cfg.numFrom || 0;   // ランダムテスト: 2枚目は 11〜 と通し番号
   // ---- 左: 解答用紙（cols列×rows段・列優先で右→左） ----
   const gx0 = 80, gx1 = 1760, gy0 = 80, cols = cfg.cols, rows = cfg.rows, labelH = 74, bodyH = cfg.bodyH;
   const cw = (gx1 - gx0) / cols, ch = labelH + bodyH;
@@ -1014,7 +1018,7 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
     ctx.beginPath(); ctx.moveTo(x0, y0 + labelH); ctx.lineTo(x1, y0 + labelH); ctx.stroke();
     ctx.font = 'bold 42px "Hiragino Sans", sans-serif';
     ctx.fillStyle = '#000';
-    ctx.fillText(String(i + 1), (x0 + x1) / 2, y0 + labelH / 2);
+    ctx.fillText(String(i + 1 + numFrom), (x0 + x1) / 2, y0 + labelH / 2);
     if (withAnswers) {
       // 出典（例: 細部ミス3・12）をラベル欄の右下に小さく
       ctx.font = '24px "Hiragino Sans", sans-serif';
@@ -1030,7 +1034,7 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
     }
   });
   // 縦書きタイトル（用紙の右端）
-  const title = `${catName} 解き直し ${modeLabel} ${pageNo}／${pageCount}`;
+  const title = `${catName} ${cfg.titleWord || '解き直し'} ${modeLabel} ${pageNo}／${pageCount}`;
   ctx.font = 'bold 44px "Hiragino Sans", sans-serif';
   ctx.fillStyle = '#000';
   let ty = 100;
@@ -1052,18 +1056,22 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
   const pitch = (px1 - px0) / cfg.per;
   const crops = items.map((it) => _reviewCropQ(it.qImg, it.unit.review[it.key].q));
   const maxH = Math.max(...crops.map((c) => c.sh)), maxW = Math.max(...crops.map((c) => c.sw));
-  const sc = Math.min(1.6, (REVIEW_H - ptop - footH - 40) / maxH, (pitch - 10) / maxW);
-  const srcFont = Math.min(26, Math.floor(pitch / 3.2));   // 漢字の要15列は列が狭いので小さく
+  // cfg.sc あり（ランダムテスト）= 倍率は決め打ち・列の幅は問題ごと（randColW）。無し = 今までどおり等間隔
+  const sc = cfg.sc || Math.min(1.6, (REVIEW_H - ptop - footH - 40) / maxH, (pitch - 10) / maxW);
+  const srcFont = cfg.sc ? 22 : Math.min(26, Math.floor(pitch / 3.2));   // 漢字の要15列は列が狭いので小さく
+  const cxs = [];
+  if (cfg.sc) { let x = px1; crops.forEach((c) => { const w = randColW(c.sw, cfg.sc); cxs.push(x - w / 2); x -= w; }); }
+  else crops.forEach((c, i) => cxs.push(px1 - pitch * (i + 0.5)));
   crops.forEach((c, i) => {
-    const cx = px1 - pitch * (i + 0.5);
+    const cx = cxs[i];
     ctx.font = 'bold 40px "Hiragino Sans", sans-serif';
     ctx.fillStyle = '#000';
-    ctx.fillText(String(i + 1), cx, 80);
+    ctx.fillText(String(i + 1 + numFrom), cx, 80);
     ctx.font = `${srcFont}px "Hiragino Sans", sans-serif`;
     ctx.fillStyle = '#86868b';
     ctx.fillText(String(items[i].unitId), cx, 122);
     ctx.fillText(String(items[i].key), cx, 152);
-    if (i > 0 && items[i].unitId !== items[i - 1].unitId) {   // 単元の変わり目（右→左に並ぶので列の右側）
+    if (!cfg.sc && i > 0 && items[i].unitId !== items[i - 1].unitId) {   // 単元の変わり目（右→左に並ぶので列の右側）
       ctx.save();
       ctx.strokeStyle = '#999'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]);
       ctx.beginPath(); ctx.moveTo(cx + pitch / 2, 50); ctx.lineTo(cx + pitch / 2, REVIEW_H - footH - 30); ctx.stroke();
@@ -1082,14 +1090,14 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
   const srcText = '出典 ' + srcs.map((g) => `${srcs.length > 1 ? (g.from === g.to ? `${g.from} ` : `${g.from}〜${g.to} `) : ''}${g.unitId} ${g.short}`).join(' ／ ');
   let srcPx = 30;
   ctx.font = `${srcPx}px "Hiragino Sans", sans-serif`;
-  const srcMax = px1 - 80;
+  const srcMax = cfg.sc ? 0 : px1 - 80;   // ランダムテストは単元がばらばらなので下端の出典は出さない（各列の上に単元IDと番号）
   if (ctx.measureText(srcText).width > srcMax) {
     srcPx = Math.max(18, Math.floor(srcPx * srcMax / ctx.measureText(srcText).width));
     ctx.font = `${srcPx}px "Hiragino Sans", sans-serif`;
   }
   ctx.fillStyle = '#000';
   ctx.textAlign = 'right';
-  ctx.fillText(srcText, px1, REVIEW_H - footH / 2 - 10, srcMax);
+  if (srcMax) ctx.fillText(srcText, px1, REVIEW_H - footH / 2 - 10, srcMax);
   ctx.textAlign = 'center';
   // 用紙と問題の境（出典の行にかからない高さまで）
   ctx.strokeStyle = '#bbb'; ctx.lineWidth = 3;
@@ -1298,6 +1306,349 @@ async function openReview(cat, mode, btn) {
   } catch (e) {
     console.error(e);
     alert('解き直しシートの作成に失敗しました（画像の読み込みエラー）');
+  } finally {
+    if (btn) { btn.textContent = label; btn.disabled = false; }
+  }
+}
+
+// ==============================
+// ★2026-12-12 ランダムテスト（漢字の要・言葉ナビ）: 正答率50%未満／66%未満の問題から、ランダムに20問ずつのテストを作る
+//   形は2つ。book=本の問題（問題文の列を切りぬいて並べる・解き直しシートと同じ紙）／ex=例文の問題（解説の例文で作った別の文・rand_ex.json）
+//   一度に何セットでも作れて、セットどうしで同じ問題は出ない。○×はどちらの形も元の問題に記録（reviewItems）。
+//   出題の記録は localStorage kokugo-ws-rand:<cat>（正誤データとは別のキー・端末をまたいで同期）:
+//     { batches: [ { id, d:'12/12', line:'below50'|'below67', form:'book'|'ex', per:20, sets:[ [[単元ID, 小問キー, 例文の番号], …], … ], done:{セット番号:true} } ] }
+//   例文の問題データは scripts/random_test/build_ex.py（解説を直したらかけ直す）
+// ==============================
+const RAND_CFG = {
+  kaname: { cols: 5, rows: 2, bodyH: 990, qTop: 150, maxSc: 2.0 },
+  kotoba: { cols: 10, rows: 1, bodyH: 1990, qTop: 150, maxSc: 1.12 },
+};
+const RAND_PREFIX = 'kokugo-ws-rand:';
+const RAND_FORM = { book: '本の問題', ex: '例文の問題' };
+const RAND_KEEP = 30;                 // 記録に残すテストの数（古いものから消える）
+const _randUI = {};
+function randUIOf(cat) { return _randUI[cat.id] || (_randUI[cat.id] = { open: false, line: 'below50', form: 'book', per: 20, n: 1, excl: true }); }
+function randLoad(cat) {
+  try { const v = JSON.parse(localStorage.getItem(RAND_PREFIX + cat.id)); return v && Array.isArray(v.batches) ? v : { batches: [] }; }
+  catch (e) { return { batches: [] }; }
+}
+function randSave(cat, data) {
+  try { localStorage.setItem(RAND_PREFIX + cat.id, JSON.stringify(data)); } catch (e) {}
+  gradeSyncTouch(RAND_PREFIX + cat.id);
+}
+function randMarkDone(ref) {
+  const cat = CATEGORIES.find((c) => c.id === ref.cat);
+  if (!cat) return;
+  const data = randLoad(cat);
+  const b = data.batches.find((x) => x.id === ref.id);
+  if (!b || (b.done && b.done[ref.si])) return;
+  (b.done || (b.done = {}))[ref.si] = true;
+  randSave(cat, data);
+}
+// 例文の問題データ（1.2MB）は使うときに読む
+let randEx = null, _randExP = null;
+function randExLoad() {
+  if (randEx) return Promise.resolve(randEx);
+  return _randExP || (_randExP = fetch('rand_ex.json?v=1').then((r) => r.json()).then((j) => (randEx = j)).catch((e) => { _randExP = null; throw e; }));
+}
+// 出せる問題の一覧 [[単元ID, 小問キー], …]（本の順）
+function randPool(cat, line, form, excl) {
+  const used = new Set();
+  if (excl) randLoad(cat).batches.forEach((b) => b.sets.forEach((st) => st.forEach((it) => used.add(it[0] + '\u0001' + it[1]))));
+  const out = [];
+  for (const u of unitsOf(cat)) {
+    const unit = state.unitCache[u.id];
+    if (!unit) continue;
+    for (const k of targetKeys(unit, line)) {
+      if (form === 'book' ? !(unit.review && unit.review[k]) : !(randEx && randEx[u.id] && randEx[u.id][k])) continue;
+      if (!used.has(u.id + '\u0001' + k)) out.push([u.id, k]);
+    }
+  }
+  return out;
+}
+function randBarHTML(cat) {
+  const ui = randUIOf(cat);
+  if (!ui.open) return `<div class="pick-bar rand-bar"><button class="btn-pick-toggle" data-rand="open">🎲 ランダム20問テスト（正答率の低い問題から）</button></div>`;
+  const cnt = (line, form) => randPool(cat, line, form, ui.excl).length;
+  const pool = cnt(ui.line, ui.form);
+  const maxSets = Math.max(1, Math.ceil(pool / ui.per));
+  const n = Math.min(ui.n, maxSets);
+  const data = randLoad(cat);
+  const seg = (name, val, label, on, dis) => `<button class="wsm-mode-btn${on ? ' active' : ''}" data-rand="${name}" data-val="${val}"${dis ? ' disabled' : ''}>${label}</button>`;
+  const exReady = !!randEx;
+  const rows = data.batches.map((b) => {
+    const nq = b.sets.reduce((a, st) => a + st.length, 0);
+    return `<div class="rand-batch"><span class="rand-batch-name">${b.d}　${WSM_MODE_SHORT[b.line]}・${RAND_FORM[b.form]}・${nq}問</span>` +
+      b.sets.map((st, i) => `<button class="btn-bulk-print rand-set${b.done && b.done[i] ? ' done' : ''}" data-rand="set" data-id="${b.id}" data-si="${i}" title="${st.length}問">${i + 1}${b.done && b.done[i] ? ' ✓' : ''}</button>`).join('') +
+      `<button class="rand-del" data-rand="del" data-id="${b.id}" title="このテストの記録を消す（○×は消えません）">🗑</button></div>`;
+  }).join('');
+  return `<div class="pick-bar pick-bar-on rand-bar">
+      <div class="rand-row"><span class="rand-label">対象</span>
+        ${seg('line', 'below50', `正答率50%未満（${cnt('below50', ui.form)}問）`, ui.line === 'below50')}
+        ${seg('line', 'below67', `正答率66%未満（${cnt('below67', ui.form)}問）`, ui.line === 'below67')}</div>
+      <div class="rand-row"><span class="rand-label">形</span>
+        ${seg('form', 'book', `本の問題（${cnt(ui.line, 'book')}問）`, ui.form === 'book')}
+        ${seg('form', 'ex', exReady ? `例文の問題（${cnt(ui.line, 'ex')}問）` : '例文の問題（読みこみ中…）', ui.form === 'ex', !exReady)}</div>
+      <div class="rand-row"><span class="rand-label">数</span>
+        <input class="pick-num" type="number" inputmode="numeric" min="5" max="40" step="5" value="${ui.per}" data-rand="per"> 問ずつ ×
+        <input class="pick-num" type="number" inputmode="numeric" min="1" max="${maxSets}" value="${n}" data-rand="n"> セット
+        <span class="rand-note">（最大${maxSets}セット・セットどうしで同じ問題は出ません）</span></div>
+      <div class="rand-row"><label class="rand-check"><input type="checkbox" data-rand="excl"${ui.excl ? ' checked' : ''}> 前に作ったテストに出した問題は入れない</label>
+        <span class="rand-actions"><button class="btn-bulk-print" data-rand="make"${pool ? '' : ' disabled'}>🎲 テストを作る（${Math.min(pool, ui.per * n)}問）</button>
+        <button class="btn-pick-sub" data-rand="close">閉じる</button></span></div>
+      ${rows ? `<div class="rand-list"><div class="rand-list-head">作ったテスト（番号をタップ → 問題・解答の印刷と○×の入力。○×は元の問題に記録されます）</div>${rows}</div>` : ''}
+    </div>`;
+}
+function bindRandBar(cat, list) {
+  const ui = randUIOf(cat);
+  list.querySelectorAll('[data-rand]').forEach((el) => {
+    const act = el.dataset.rand;
+    if (act === 'per' || act === 'n') {
+      el.addEventListener('change', () => {
+        const v = Math.round(+el.value) || 0;
+        if (act === 'per') ui.per = Math.min(40, Math.max(5, v || 20)); else ui.n = Math.max(1, v || 1);
+        renderUnits();
+      });
+      return;
+    }
+    if (act === 'excl') { el.addEventListener('change', () => { ui.excl = el.checked; renderUnits(); }); return; }
+    el.addEventListener('click', () => {
+      if (act === 'open') { ui.open = true; renderUnits(); randExLoad().then(() => { if (state.category === cat && !state.current) renderUnits(); }).catch((e) => console.warn('rand_ex load fail', e)); }
+      else if (act === 'close') { ui.open = false; renderUnits(); }
+      else if (act === 'line' || act === 'form') { ui[act] = el.dataset.val; renderUnits(); }
+      else if (act === 'make') randCreate(cat);
+      else if (act === 'set') openRandSet(cat, el.dataset.id, +el.dataset.si, el);
+      else if (act === 'del') {
+        if (!confirm('このテストの記録を消しますか？（入力ずみの○×は消えません。消すと、その問題がまたテストに出るようになります）')) return;
+        const data = randLoad(cat);
+        data.batches = data.batches.filter((b) => b.id !== el.dataset.id);
+        randSave(cat, data); renderUnits();
+      }
+    });
+  });
+}
+function randCreate(cat) {
+  const ui = randUIOf(cat);
+  const pool = randPool(cat, ui.line, ui.form, ui.excl);
+  if (!pool.length) { alert('対象の問題がありません'); return; }
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const nSets = Math.min(ui.n, Math.ceil(pool.length / ui.per));
+  const uOrder = {}; unitsOf(cat).forEach((u, i) => { uOrder[u.id] = i; });
+  const kOrder = (id, k) => questionKeys(state.unitCache[id]).indexOf(k);
+  const sets = [];
+  for (let i = 0; i < nSets; i++) {
+    const st = pool.slice(i * ui.per, (i + 1) * ui.per);
+    st.sort((a, b) => (uOrder[a[0]] - uOrder[b[0]]) || (kOrder(a[0], a[1]) - kOrder(b[0], b[1])));   // 選ぶのはランダム・並べるのは本の順
+    if (ui.form === 'ex') st.forEach((it) => it.push(Math.floor(Math.random() * randEx[it[0]][it[1]].length)));
+    sets.push(st);
+  }
+  const now = new Date();
+  const data = randLoad(cat);
+  data.batches.unshift({ id: 'r' + Date.now().toString(36), d: `${now.getMonth() + 1}/${now.getDate()}`, line: ui.line, form: ui.form, per: ui.per, sets });
+  data.batches = data.batches.slice(0, RAND_KEEP);
+  randSave(cat, data);
+  renderUnits();
+}
+// 本の問題: 列の幅（切りぬきの幅＋すき間。番号と単元IDが入る最低幅あり）
+function randColW(sw, sc) { return Math.max(sw * sc + 26, 112); }
+// 本の問題: 1枚に入るだけ右から詰める（幅と、解答用紙のマスの数の両方で区切る）
+function randBookPages(items, cfg) {
+  const availH = REVIEW_H - (cfg.qTop + 30) - 70 - 40, availW = (REVIEW_W - 40) - 2060;
+  const crops = items.map((it) => _reviewCropQ(it.qImg, it.unit.review[it.key].q));
+  const sc = Math.min(cfg.maxSc, availH / Math.max(...crops.map((c) => c.sh)));
+  const pages = [];
+  let cur = [], w = 0;
+  items.forEach((it, i) => {
+    const cw = randColW(crops[i].sw, sc);
+    if (cur.length && (w + cw > availW || cur.length >= cfg.cols * cfg.rows)) { pages.push(cur); cur = []; w = 0; }
+    cur.push(it); w += cw;
+  });
+  if (cur.length) pages.push(cur);
+  return { pages, sc: Math.min(sc, ...crops.map((c) => (availW - 26) / c.sw)) };   // 1問で幅をこえる列があれば全体をちぢめる
+}
+
+// ---- 例文の問題の紙（B4横・縦書き・1枚20問まで。上=番号 → 例文 → 下=答えのわく）----
+const RX_W = 4000, RX_H = 2828, RX_PER = 20;
+const RX_SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+const RX_SANS = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
+function rxVChar(ctx, ch, cx, y, fs) {   // 縦書きの1字（、。は右上・かっこ類と長音は横にたおす・小さいかなは右上寄せ）
+  if ('、。，．'.includes(ch)) { ctx.fillText(ch, cx + fs * 0.6, y - fs * 0.55); return; }
+  if ('「」『』（）()〔〕［］【】ー―…‥〜～－-：＝'.includes(ch)) {
+    ctx.save(); ctx.translate(cx, y); ctx.rotate(Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore(); return;
+  }
+  if ('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ'.includes(ch)) { ctx.fillText(ch, cx + fs * 0.1, y - fs * 0.1); return; }
+  ctx.fillText(ch, cx, y);
+}
+function rxWrap(chars, cap) {   // cap 字ごとに折る（行の頭に 、。」 や小さいかなが来るときは前の行に1字送る）
+  const lines = [];
+  let i = 0;
+  while (i < chars.length) {
+    let n = Math.min(cap, chars.length - i);
+    if (i + n < chars.length && '、。，．」』）〕ぁぃぅぇぉっゃゅょァィゥェォッャュョー'.includes(chars[i + n].ch)) n++;
+    lines.push(chars.slice(i, i + n));
+    i += n;
+  }
+  return lines;
+}
+function drawExSheet(items, numFrom, headL, headR, withAnswers) {
+  const cc = document.createElement('canvas');
+  cc.width = RX_W; cc.height = RX_H;
+  const ctx = cc.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, RX_W, RX_H);
+  ctx.textBaseline = 'middle';
+  // ---- 上: 題 ----
+  ctx.fillStyle = '#111'; ctx.textAlign = 'left';
+  ctx.font = `bold 60px ${RX_SANS}`;
+  const t1 = headL + (withAnswers ? '　解答' : '');
+  ctx.fillText(t1, 130, 130);
+  const tw = ctx.measureText(t1).width;
+  ctx.font = `42px ${RX_SANS}`;
+  ctx.fillText(headR, 130 + tw + 50, 134);
+  ctx.textAlign = 'right';
+  ctx.fillText(withAnswers ? 'わくの下の小さい字＝元のページと問題番号' : '月　　日　　名前　　　　　　　　　', RX_W - 130, 134);
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(130, 190); ctx.lineTo(RX_W - 130, 190); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.font = `36px ${RX_SANS}`; ctx.fillStyle = '#333';
+  ctx.fillText('線のついたカタカナは漢字に直そう（送りがなも書く）。□には入る字を書こう。〔　〕は意味のヒント。答えは下のわくに書く。', 130, 240);
+  // ---- 列（右→左）----
+  const pitch = (RX_W - 260) / RX_PER, xr = RX_W - 130;
+  const yNum = 330, yTop = 400, yBot = 2040, cellTop = 2080, cellBot = 2610;
+  items.forEach((it, i) => {
+    const colR = xr - pitch * i, cx = colR - pitch / 2;
+    ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+    ctx.font = `bold 46px ${RX_SANS}`;
+    ctx.fillText(String(i + 1 + numFrom), cx, yNum);
+    const ex = it.ex;
+    const chars = [];
+    for (const ch of ex.s[0]) chars.push({ ch, t: 'n' });
+    for (const ch of ex.s[1]) chars.push({ ch, t: ch === '□' ? 'b' : (ex.m === 'k' ? 'k' : 'n') });
+    for (const ch of ex.s[2]) chars.push({ ch, t: 'n' });
+    const hint = ex.h ? [...`〔${ex.h}〕`].map((ch) => ({ ch, t: 'n' })) : [];
+    // 字の大きさ: 列の幅に入るいちばん大きいもの
+    const hfs = 38, hp = 41, hcap = Math.floor((yBot - yTop) / hp);
+    const hLines = hint.length ? rxWrap(hint, hcap) : [];
+    let fs = 44, lines = null;
+    const capOf = (f) => Math.floor((yBot - yTop) / (f * 1.07)) - 1;
+    const fits = (f, ls) => ls.length * f * 1.3 + hLines.length * 50 <= pitch - 8;
+    for (const f of [60, 54, 48]) {            // まず1行に入る大きさをさがす
+      if (chars.length <= capOf(f) && fits(f, [0])) { fs = f; lines = [chars]; break; }
+    }
+    if (!lines) for (const f of [60, 54, 48, 44]) {   // 入らなければ折る（行の長さをそろえて、最後の行に1〜2字だけ残さない）
+      const nl = Math.ceil(chars.length / capOf(f));
+      const ls = rxWrap(chars, Math.min(capOf(f), Math.ceil(chars.length / nl) + 1));
+      if (fits(f, ls) || f === 44) { fs = f; lines = ls; break; }
+    }
+    const cp = fs * 1.07;
+    let lx = colR - fs * 0.78;
+    ctx.strokeStyle = '#111';
+    for (const ln of lines) {
+      ctx.font = `${fs}px ${RX_SERIF}`;
+      ln.forEach((c, j) => {
+        const y = yTop + cp * (j + 0.5);
+        if (c.t === 'b') { ctx.lineWidth = 4; ctx.strokeRect(lx - fs * 0.44, y - fs * 0.46, fs * 0.88, fs * 0.92); return; }
+        rxVChar(ctx, c.ch, lx, y, fs);
+        if (c.t === 'k') { ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(lx + fs * 0.62, y - cp / 2); ctx.lineTo(lx + fs * 0.62, y + cp / 2); ctx.stroke(); }
+      });
+      lx -= fs * 1.3;
+    }
+    lx += fs * 0.65 - 25;
+    ctx.fillStyle = '#444';
+    for (const ln of hLines) {
+      ctx.font = `${hfs}px ${RX_SANS}`;
+      ln.forEach((c, j) => rxVChar(ctx, c.ch, lx, yTop + hp * (j + 0.5), hfs));
+      lx -= 50;
+    }
+    // 答えのわく
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+    ctx.strokeRect(colR - pitch + 9, cellTop, pitch - 18, cellBot - cellTop);
+    if (withAnswers) {
+      const ans = [...ex.a];
+      const afs = Math.min(100, Math.floor((cellBot - cellTop - 30) / ans.length));
+      ctx.fillStyle = HG_ORANGE; ctx.font = `bold ${afs}px ${RX_SANS}`;
+      ans.forEach((ch, j) => rxVChar(ctx, ch, cx, cellTop + 15 + afs * (j + 0.5), afs));
+    }
+    // 出典（元の単元と小問番号）: スキャンした用紙から元の問題に○×をひもづける
+    ctx.fillStyle = '#86868b'; ctx.font = `23px ${RX_SANS}`;
+    ctx.fillText(String(it.unitId), cx, cellBot + 34, pitch - 12);
+    ctx.fillText(String(it.key), cx, cellBot + 64, pitch - 12);
+  });
+  return cc.toDataURL('image/jpeg', 0.9);
+}
+
+async function openRandSet(cat, batchId, si, btn) {
+  commitGrades();
+  const b = randLoad(cat).batches.find((x) => x.id === batchId);
+  if (!b || !b.sets[si]) return;
+  const label = btn ? btn.textContent : '';
+  const setMsg = (m) => { if (btn) { btn.textContent = m; btn.disabled = true; } };
+  try {
+    setMsg('作成中…');
+    if (b.form === 'ex') await randExLoad();
+    const items = [];
+    for (const [uid, key, ei] of b.sets[si]) {
+      const unit = state.unitCache[uid];
+      if (!unit) continue;
+      const it = { unitId: uid, key, short: unit.short || unit.title, unit };
+      if (b.form === 'ex') {
+        const exs = randEx[uid] && randEx[uid][key];
+        if (!exs) continue;                       // 問題データを作り直して無くなった例文は出さない
+        it.ex = exs[Math.min(ei || 0, exs.length - 1)];
+      } else if (!(unit.review && unit.review[key])) continue;
+      items.push(it);
+    }
+    if (!items.length) { alert('このテストの問題が見つかりません'); return; }
+    const modeLabel = WSM_MODE_SHORT[b.line];
+    const setLabel = `セット${si + 1}`;   // 紙に印字（本の問題は続けて「1／2」＝そのセットの何枚目か）
+    const qPages = [], aPages = [];
+    if (b.form === 'ex') {
+      for (let i = 0; i < items.length; i += RX_PER) {
+        const pg = items.slice(i, i + RX_PER);
+        const hl = `${cat.name} ランダムテスト（例文）`, hr = `${modeLabel}　${b.d}　${setLabel}`;
+        qPages.push({ full: drawExSheet(pg, i, hl, hr, false) });
+        aPages.push({ full: drawExSheet(pg, i, hl, hr, true) });
+      }
+    } else {
+      const uids = [...new Set(items.map((it) => it.unitId))];
+      const imgs = {};
+      let done = 0;
+      for (const uid of uids) {
+        const unit = state.unitCache[uid];
+        setMsg(`${++done}/${uids.length}`);
+        imgs[uid] = { q: await loadImage(imgURL(unit, unit.questionPages[0].full)), a: await loadImage(imgURL(unit, unit.answerPages[0].full)) };
+      }
+      items.forEach((it) => { it.qImg = imgs[it.unitId].q; it.aImg = imgs[it.unitId].a; });
+      const { pages, sc } = randBookPages(items, RAND_CFG[cat.id]);
+      let from = 0;
+      pages.forEach((pg, pi) => {
+        const cfg = Object.assign({}, RAND_CFG[cat.id], { sc, numFrom: from, per: pg.length, titleWord: `ランダムテスト ${b.d} ${setLabel}` });
+        qPages.push({ full: drawReviewSheet(pg, pi + 1, pages.length, modeLabel, false, cfg, cat.name) });
+        aPages.push({ full: drawReviewSheet(pg, pi + 1, pages.length, modeLabel, true, cfg, cat.name) });
+        from += pg.length;
+      });
+    }
+    const reviewItems = {};
+    items.forEach((it, i) => { reviewItems[String(i + 1)] = { unitId: it.unitId, key: it.key }; });
+    const unit = {
+      id: `${cat.id.toUpperCase()}-RAND`, title: `ランダムテスト ${b.d} ${si + 1}／${b.sets.length}（${modeLabel}・${RAND_FORM[b.form]}・${items.length}問）`,
+      category: (unitsOf(cat)[0] || {}).category || 'kanji-kaname', questionPages: qPages, answerPages: aPages,
+      questionGroups: [{ head: '', labels: items.map((_, i) => String(i + 1)) }], reviewItems, print2up: false,
+      randRef: { cat: cat.id, id: b.id, si },
+    };
+    wsmFilter = 'all';
+    state.current = unit;
+    state.showingAnswer = false;
+    state.showingKaisetsu = false;
+    $('#unit-title').textContent = unit.title;
+    renderGradeTable();
+    updateModeBar();
+    restoreWsmTableHeight();
+    renderPages();
+    updateTabUI();
+    showScreen('screen-unit');
+    $('#wsm-pages').scrollTop = 0;
+  } catch (e) {
+    console.error(e);
+    alert('テストの作成に失敗しました（読み込みエラー）');
   } finally {
     if (btn) { btn.textContent = label; btn.disabled = false; }
   }
@@ -2314,7 +2665,7 @@ function attachPinchZoom(wrapperId, contentSelector, fit = 'media', minScale = 1
 // GAS（kakomon リポジトリの grade-sync.gs と共通）を「アクセス: 全員」でデプロイ済み。
 const GRADE_SYNC_URL = localStorage.getItem('grade-sync-url') || 'https://script.google.com/macros/s/AKfycbwvfaMQjYIL56_EodEPWsTU27IRHz4FIkkU9GKt2wwSI1bRNEcK5M1tia3VGGwEQVmy/exec';
 const GRADE_SYNC_APP = 'kokugo-ws';
-const GRADE_SYNC_PREFIXES = ['kokugo-ws-grade:'];
+const GRADE_SYNC_PREFIXES = ['kokugo-ws-grade:', 'kokugo-ws-rand:'];   // rand = ランダムテストの出題記録（2026-12-12〜）
 const GRADE_SYNC_META = 'kokugo-ws-sync-t';   // キーごとの最終更新時刻(ms)
 
 let _gsTimer = null, _gsBusy = false;

@@ -687,3 +687,20 @@ body {
   #print-overlay-body .kaisetsu-print .dg-kanji.bm-k { font-size: 11pt; }
   #print-overlay-body .kaisetsu-print .bm-w:not(.bm-ans) .bm-k em { color: #555 !important; }
 }
+
+/* ===== ランダムテスト（漢字の要・言葉ナビ 2026-12-12）===== */
+.rand-bar .rand-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.rand-bar .rand-label { min-width: 2.5em; font-weight: 700; color: #6e6e73; font-size: 13px; }
+.rand-bar .rand-note { color: #6e6e73; font-size: 12px; }
+.rand-bar .rand-check { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.rand-bar .rand-check input { width: 18px; height: 18px; }
+.rand-bar .rand-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.rand-bar .btn-bulk-print:disabled { opacity: 0.5; }
+.rand-list { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d1d1d6; }
+.rand-list-head { font-size: 12px; color: #6e6e73; margin-bottom: 6px; }
+.rand-batch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 0; }
+.rand-batch-name { font-size: 13px; min-width: 15em; }
+.rand-set { min-width: 44px; padding: 6px 10px; }
+.rand-set.done { background: #34c759; }
+.rand-del { margin-left: auto; border: none; background: none; font-size: 18px; padding: 4px 8px; cursor: pointer; opacity: 0.6; }
+.rand-bar.pick-bar-on { position: static; box-shadow: none; background: #f4f0ff; border-color: #d3c5f5; }
