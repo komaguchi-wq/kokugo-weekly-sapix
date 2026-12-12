@@ -1,0 +1,54 @@
+{
+  "id": "WS-34-2",
+  "week": "WS-34",
+  "title": "WS-34-2 大問二（読解）",
+  "category": "reading",
+  "questionPages": [
+    {
+      "full": "units/WS-34-2/q_1.jpg",
+      "small": "units/WS-34-2/q_1_small.jpg"
+    },
+    {
+      "full": "units/WS-34-2/q_2.jpg",
+      "small": "units/WS-34-2/q_2_small.jpg"
+    },
+    {
+      "full": "units/WS-34-2/qsheet.jpg",
+      "small": "units/WS-34-2/qsheet_small.jpg"
+    }
+  ],
+  "answerPages": [
+    {
+      "full": "units/_shared/WS-34/expl_1.jpg",
+      "small": "units/_shared/WS-34/expl_1_small.jpg"
+    },
+    {
+      "full": "units/_shared/WS-34/expl_2.jpg",
+      "small": "units/_shared/WS-34/expl_2_small.jpg"
+    }
+  ],
+  "hasSolved": false,
+  "questions": [
+    "問一ア",
+    "問一イ",
+    "問一ウ",
+    "問一エ",
+    "問一オ",
+    "問二A",
+    "問二B",
+    "問二C",
+    "問二D",
+    "問三a",
+    "問三b",
+    "問四い",
+    "問四ろ",
+    "問四は",
+    "問五",
+    "問六",
+    "問七",
+    "問八",
+    "問九二段落目",
+    "問九四段落目"
+  ],
+  "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/"
+}
