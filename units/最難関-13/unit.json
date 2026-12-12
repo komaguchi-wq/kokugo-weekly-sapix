@@ -1,0 +1,247 @@
+{
+ "id": "最難関-13",
+ "week": "最難関対策（土特）",
+ "title": "最難関対策13（読解二題）",
+ "category": "reading",
+ "tag": "読解",
+ "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
+ "questionPages": [
+  {
+   "full": "units/最難関-13/q_cover.jpg",
+   "small": "units/最難関-13/q_cover_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_01.jpg",
+   "small": "units/最難関-13/q_01_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_02.jpg",
+   "small": "units/最難関-13/q_02_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_03.jpg",
+   "small": "units/最難関-13/q_03_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_04.jpg",
+   "small": "units/最難関-13/q_04_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_05.jpg",
+   "small": "units/最難関-13/q_05_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_06.jpg",
+   "small": "units/最難関-13/q_06_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_07.jpg",
+   "small": "units/最難関-13/q_07_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_08.jpg",
+   "small": "units/最難関-13/q_08_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_09.jpg",
+   "small": "units/最難関-13/q_09_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_10.jpg",
+   "small": "units/最難関-13/q_10_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_11.jpg",
+   "small": "units/最難関-13/q_11_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_12.jpg",
+   "small": "units/最難関-13/q_12_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_13.jpg",
+   "small": "units/最難関-13/q_13_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_14.jpg",
+   "small": "units/最難関-13/q_14_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_15.jpg",
+   "small": "units/最難関-13/q_15_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_16.jpg",
+   "small": "units/最難関-13/q_16_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_17.jpg",
+   "small": "units/最難関-13/q_17_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/q_18.jpg",
+   "small": "units/最難関-13/q_18_small.jpg"
+  }
+ ],
+ "answerPages": [
+  {
+   "full": "units/最難関-13/a_expl1.jpg",
+   "small": "units/最難関-13/a_expl1_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/a_expl2.jpg",
+   "small": "units/最難関-13/a_expl2_small.jpg"
+  },
+  {
+   "full": "units/最難関-13/sv_sheet.jpg",
+   "small": "units/最難関-13/sv_sheet_small.jpg"
+  }
+ ],
+ "hasSolved": true,
+ "questions": [
+  "一問一(1)",
+  "一問一(2)",
+  "一問一(3)",
+  "一問一(4)",
+  "一問一(5)",
+  "一問二",
+  "一問三",
+  "一問四(1)",
+  "一問四(2)",
+  "一問五",
+  "一問六",
+  "一問七",
+  "一問八",
+  "一問九",
+  "一問十",
+  "一問十一",
+  "二問一a",
+  "二問一b",
+  "二問一c",
+  "二問二A",
+  "二問二B",
+  "二問二C",
+  "二問二D",
+  "二問二E",
+  "二問三",
+  "二問四",
+  "二問五",
+  "二問六ア",
+  "二問六イ",
+  "二問六ウ",
+  "二問六エ",
+  "二問六オ",
+  "二問七",
+  "二問八",
+  "二問九(1)",
+  "二問九(2)",
+  "二問十"
+ ],
+ "questionGroups": [
+  {
+   "head": "一",
+   "labels": [
+    "問一(1)",
+    "問一(2)",
+    "問一(3)",
+    "問一(4)",
+    "問一(5)",
+    "問二",
+    "問三",
+    "問四(1)",
+    "問四(2)",
+    "問五",
+    "問六",
+    "問七",
+    "問八",
+    "問九",
+    "問十",
+    "問十一"
+   ]
+  },
+  {
+   "head": "二",
+   "labels": [
+    "問一a",
+    "問一b",
+    "問一c",
+    "問二A",
+    "問二B",
+    "問二C",
+    "問二D",
+    "問二E",
+    "問三",
+    "問四",
+    "問五",
+    "問六ア",
+    "問六イ",
+    "問六ウ",
+    "問六エ",
+    "問六オ",
+    "問七",
+    "問八",
+    "問九(1)",
+    "問九(2)",
+    "問十"
+   ]
+  }
+ ],
+ "spreads": {
+  "q": [
+   [
+    0
+   ],
+   [
+    null,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    18,
+    null
+   ]
+  ],
+  "a": [
+   [
+    0
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ }
+}
