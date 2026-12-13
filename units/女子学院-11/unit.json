@@ -1,0 +1,188 @@
+{
+ "id": "女子学院-11",
+ "week": "第11回",
+ "title": "女子学院対策11（読解二題）",
+ "category": "ss-tokkun",
+ "tag": "読解",
+ "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
+ "questionPages": [
+  {
+   "full": "units/女子学院-11/q_cover.jpg",
+   "small": "units/女子学院-11/q_cover_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_01.jpg",
+   "small": "units/女子学院-11/q_01_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_02.jpg",
+   "small": "units/女子学院-11/q_02_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_03.jpg",
+   "small": "units/女子学院-11/q_03_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_04.jpg",
+   "small": "units/女子学院-11/q_04_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_05.jpg",
+   "small": "units/女子学院-11/q_05_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_06.jpg",
+   "small": "units/女子学院-11/q_06_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_07.jpg",
+   "small": "units/女子学院-11/q_07_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/q_08.jpg",
+   "small": "units/女子学院-11/q_08_small.jpg"
+  }
+ ],
+ "answerPages": [
+  {
+   "full": "units/女子学院-11/a_expl1.jpg",
+   "small": "units/女子学院-11/a_expl1_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/a_expl2.jpg",
+   "small": "units/女子学院-11/a_expl2_small.jpg"
+  },
+  {
+   "full": "units/女子学院-11/sv_sheet.jpg",
+   "small": "units/女子学院-11/sv_sheet_small.jpg"
+  }
+ ],
+ "hasSolved": true,
+ "questions": [
+  "一問一ア",
+  "一問一イ",
+  "一問二",
+  "一問三",
+  "一問四",
+  "一問五",
+  "一問六A",
+  "一問六B",
+  "一問六C",
+  "一問六D",
+  "一問七",
+  "一問八①",
+  "一問八②",
+  "一問九",
+  "一問十1",
+  "一問十2",
+  "一問十3",
+  "一問十4",
+  "一問十一a",
+  "一問十一b",
+  "一問十一c",
+  "一問十一d",
+  "二問一",
+  "二問二",
+  "二問三",
+  "二問四",
+  "二問五",
+  "二問六",
+  "二問七",
+  "二問八A",
+  "二問八B",
+  "二問九",
+  "二問十",
+  "二問十一",
+  "二問十二",
+  "二問十三",
+  "二問十四"
+ ],
+ "questionGroups": [
+  {
+   "head": "一",
+   "labels": [
+    "問一ア",
+    "問一イ",
+    "問二",
+    "問三",
+    "問四",
+    "問五",
+    "問六A",
+    "問六B",
+    "問六C",
+    "問六D",
+    "問七",
+    "問八①",
+    "問八②",
+    "問九",
+    "問十1",
+    "問十2",
+    "問十3",
+    "問十4",
+    "問十一a",
+    "問十一b",
+    "問十一c",
+    "問十一d"
+   ]
+  },
+  {
+   "head": "二",
+   "labels": [
+    "問一",
+    "問二",
+    "問三",
+    "問四",
+    "問五",
+    "問六",
+    "問七",
+    "問八A",
+    "問八B",
+    "問九",
+    "問十",
+    "問十一",
+    "問十二",
+    "問十三",
+    "問十四"
+   ]
+  }
+ ],
+ "spreads": {
+  "q": [
+   [
+    0,
+    null
+   ],
+   [
+    null,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    null
+   ]
+  ],
+  "a": [
+   [
+    0
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ }
+}
