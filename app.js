@@ -120,6 +120,9 @@ function showScreen(id, restoreScroll) {
 
 // ---- 初期化 ----
 async function init() {
+  // 一覧の戻る・印刷は、全単元の読み込み（下の await）を待たずに押せるよう先に登録する
+  $('#btn-back-unknown').addEventListener('click', () => { renderUnits(); showScreen('screen-units', true); });
+  $('#unk-print-btn').addEventListener('click', printUnknown);
   try {
     const res = await fetch('units.json', { cache: 'no-store' });
     state.units = await res.json();
@@ -162,8 +165,6 @@ async function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') commitGrades();
   });
-  $('#btn-back-unknown').addEventListener('click', () => { renderUnits(); showScreen('screen-units', true); });
-  $('#unk-print-btn').addEventListener('click', printUnknown);
   $('#wsm-print-btn').addEventListener('click', printCurrentTab);
   $('#wsm-tab-q').addEventListener('click', () => setTab(false));
   $('#wsm-tab-a').addEventListener('click', () => setTab(true));
