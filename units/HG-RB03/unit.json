@@ -3,7 +3,7 @@
  "week": "漢字の読み 中級（広尾 大問一の形・本番の中心レベル）",
  "category": "hiroo-goi",
  "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
- "hasSolved": false,
+ "hasSolved": true,
  "print2up": false,
  "title": "読み 中級 3",
  "tag": "中級 第3回・10問",
@@ -17,6 +17,10 @@
   {
    "full": "units/HG-RB03/ap_1.jpg",
    "small": "units/HG-RB03/ap_1_small.jpg"
+  },
+  {
+   "full": "units/HG-RB03/solved_2026-12-17_01.jpg",
+   "small": "units/HG-RB03/solved_2026-12-17_01_small.jpg"
   }
  ],
  "questionGroups": [

@@ -43,7 +43,7 @@ const CATEGORIES = [
   { id: 'kotoba', name: '言葉ナビ', icon: '📗', bulk: true, grouped: true,
     match: (u) => u.category === 'kotoba-navi' },
   // 広尾の語彙（国語 大問二の形・自作プリント）: 1回=1単元・和語／慣用句／四字熟語ごとにグループ・対象は赤枠
-  { id: 'hiroo', name: '広尾の語彙', icon: '🏫', bulk: true, grouped: true, pick: true, noun: '回',   // pick: 言葉ナビと同じ「選んで印刷」（問題・解答・解説）。解き直しシートは無し
+  { id: 'hiroo', name: '広尾の語彙', icon: '🏫', bulk: true, grouped: true, pick: true, unknown: true, noun: '回',   // pick: 言葉ナビと同じ「選んで印刷」（問題・解答・解説）。解き直しシートは無し
     match: (u) => u.category === 'hiroo-goi' },
   // 入試注目文章（2027年度・新刊の文章＋設問＋解答解説の小冊子）: 1文章=1単元（2026-11-28〜・scripts/process_nyushi_chumoku.py）
   { id: 'chumoku', name: '入試注目文章', icon: '📰',
@@ -129,6 +129,7 @@ async function init() {
     if (cat && unitsOf(cat).length) {
       state.deepLinked = true;
       openCategory(cat);
+      if (cat.unknown && new URLSearchParams(location.search).get('list') === 'unknown') openUnknown();   // ?cat=hiroo&list=unknown
     }
     renderCategories();
     // 単元カードの正誤棒グラフ用に unit.json（小問ラベル）を先読み → 読めたら描き直し
@@ -161,6 +162,8 @@ async function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') commitGrades();
   });
+  $('#btn-back-unknown').addEventListener('click', () => { renderUnits(); showScreen('screen-units', true); });
+  $('#unk-print-btn').addEventListener('click', printUnknown);
   $('#wsm-print-btn').addEventListener('click', printCurrentTab);
   $('#wsm-tab-q').addEventListener('click', () => setTab(false));
   $('#wsm-tab-a').addEventListener('click', () => setTab(true));
@@ -389,6 +392,7 @@ function renderCategories() {
 
 function openCategory(cat) {
   state.category = cat;
+  if (cat.unknown && !unkData) unkLoad().then(() => { if (state.category === cat) renderUnits(); }).catch(() => {});
   $('#units-header-title').textContent = `${cat.icon} ${cat.name}`;
   renderUnits();
   showScreen('screen-units');
@@ -482,6 +486,7 @@ function renderUnits() {
     const pk = sheetCat ? pickOf(cat) : null;
     if (sheetCat) html += pickBarHTML(cat, pk, noun);
     if (RAND_CFG[cat.id]) html += randBarHTML(cat);
+    if (cat.unknown) html += unkBarHTML();
     const bulkCard0 = (u) => {
       if (!pk || !pk.on) return bulkCard(u);
       const on = pk.sel.has(u.id);
@@ -594,6 +599,7 @@ function renderUnits() {
     }));
   bindPickBar(cat, list);
   if (RAND_CFG[cat.id]) bindRandBar(cat, list);
+  if (cat.unknown) list.querySelectorAll('[data-unk-open]').forEach((b) => b.addEventListener('click', openUnknown));
   list.querySelectorAll('[data-grp-toggle]').forEach((h) =>
     h.addEventListener('click', () => {
       const key = grpKeys[+h.dataset.grpToggle];
@@ -609,6 +615,87 @@ function renderUnits() {
     btn.addEventListener('click', () => bulkPrint(btn.dataset.bulkPrint)));
   list.querySelectorAll('[data-review]').forEach((btn) =>
     btn.addEventListener('click', () => openReview(cat, bulkFilterOf(cat), btn)));
+}
+
+// ---- 知らなかった言葉（広尾の語彙「文脈で選ぶ」）2026-12-17 ----
+// 解いた用紙で選択肢にマーカーが引いてあった言葉を集めた一覧（正誤とは別）。
+// データ unknown_words.json は scripts/kakomon/unknown_words.py が作る（用紙を読み取るたびに作り直す）。○×・同期には触らない。
+let unkData = null, _unkP = null;
+const unkUI = { sort: 'no', range: 'all', hide: false };
+const _unkShown = new Set();   // 意味をかくしているとき、タップで見せた言葉
+function unkLoad() {
+  if (unkData) return Promise.resolve(unkData);
+  return _unkP || (_unkP = fetch('unknown_words.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('unknown_words ' + r.status); return r.json(); })
+    .then((j) => (unkData = j)).catch((e) => { _unkP = null; throw e; }));
+}
+function unkBarHTML() {
+  const n = unkData ? `（${unkData.words.length}語）` : '';
+  return `<div class="pick-bar unk-bar"><button class="btn-pick-toggle" data-unk-open="1">🖍 知らなかった言葉の一覧${n}</button></div>`;
+}
+const unkRangeOf = (no) => Math.floor((no - 1) / 10);          // 10回ごと
+const unkRangeName = (r) => `${r * 10 + 1}〜${r * 10 + 10}回`;
+const unkYomi = (w) => w.yomi || w.word;
+function unkList() {
+  const inR = (w) => unkUI.range === 'all' || w.at.some((a) => unkRangeOf(a[0]) === +unkUI.range);
+  const ws = unkData.words.filter(inR);
+  const first = (w) => { const a = w.at.find((x) => unkUI.range === 'all' || unkRangeOf(x[0]) === +unkUI.range); return a[0] * 100 + a[1]; };
+  return ws.sort(unkUI.sort === 'kana' ? (a, b) => unkYomi(a).localeCompare(unkYomi(b), 'ja') : (a, b) => first(a) - first(b));
+}
+const unkAt = (w) => w.at.map((a) => `${a[0]}回 問${a[1]}`).join('・');
+async function openUnknown() {
+  try { await unkLoad(); } catch (e) { alert('一覧を読みこめませんでした。電波のあるところで、もう一度ひらいてね。'); return; }
+  _unkShown.clear();
+  renderUnknown();
+  showScreen('screen-unknown');
+}
+function renderUnknown() {
+  const ws = unkList();
+  const ranges = [...new Set(unkData.words.flatMap((w) => w.at.map((a) => unkRangeOf(a[0]))))].sort((a, b) => a - b);
+  const btn = (key, val, label) => `<button class="wsm-mode-btn ${String(unkUI[key]) === String(val) ? 'active' : ''}" data-unk="${key}:${val}">${label}</button>`;
+  $('#unknown-list').innerHTML = `
+    <div class="unk-tools">
+      <div class="unk-row">${btn('range', 'all', 'ぜんぶの回')}${ranges.map((r) => btn('range', r, unkRangeName(r))).join('')}</div>
+      <div class="unk-row">${btn('sort', 'no', '出た順')}${btn('sort', 'kana', 'あいうえお順')}<span class="unk-gap"></span>${btn('hide', false, '意味を見る')}${btn('hide', true, '意味をかくす')}</div>
+      <div class="unk-note"><b>${ws.length}語</b>　文脈で選ぶで、マーカーを引いた言葉だよ。${unkUI.hide ? '意味を言ってから、タップして答え合わせしよう。印刷も意味が空らんになるよ。' : ''}</div>
+    </div>
+    <div class="unk-cards">${ws.map((w, i) => `
+      <div class="unk-card${unkUI.hide && !_unkShown.has(w.id) ? ' unk-hide' : ''}" data-unk-id="${w.id}">
+        <div class="unk-head"><span class="unk-no">${i + 1}</span><span class="unk-word">${w.word}</span>${w.yomi ? `<span class="unk-yomi">${w.yomi}</span>` : ''}<span class="unk-at${w.at.length > 1 ? ' many' : ''}">${unkAt(w)}</span></div>
+        <div class="unk-mean"><span>${w.mean}</span></div>
+        <div class="unk-ex">${w.ex[0]}</div>
+      </div>`).join('')}</div>`;
+  $('#unknown-list').querySelectorAll('[data-unk]').forEach((b) => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.unk.split(':');
+    unkUI[k] = k === 'hide' ? v === 'true' : v;
+    _unkShown.clear();
+    renderUnknown();
+  }));
+  $('#unknown-list').querySelectorAll('[data-unk-id]').forEach((c) => c.addEventListener('click', () => {
+    if (!unkUI.hide) return;
+    const id = c.dataset.unkId;
+    if (_unkShown.has(id)) _unkShown.delete(id); else _unkShown.add(id);
+    c.classList.toggle('unk-hide', !_unkShown.has(id));
+  }));
+}
+// 印刷（A4縦）。いまの画面の回・並び・「意味をかくす」をそのまま使う
+function unkPrintHTML() {
+  const ws = unkList();
+  const name = unkUI.range === 'all' ? 'ぜんぶの回' : unkRangeName(+unkUI.range);
+  return `<div class="kp unk-print"><div class="kp-title">知らなかった言葉（文脈で選ぶ・${name}・${ws.length}語）</div>
+    <table><thead><tr><th class="c-no"></th><th class="c-word">言葉</th><th class="c-mean">意味</th><th class="c-ex">例文</th><th class="c-at">出た所</th></tr></thead>
+    <tbody>${ws.map((w, i) => `<tr><td class="c-no">${i + 1}</td><td class="c-word"><b>${w.word}</b>${w.yomi ? `<span>${w.yomi}</span>` : ''}</td>` +
+      `<td class="c-mean">${unkUI.hide ? '' : w.mean}</td><td class="c-ex">${w.ex[0]}</td><td class="c-at">${w.at.map((a) => `${a[0]}-${a[1]}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function printUnknown() {
+  const body = document.getElementById('print-overlay-body');
+  if (!body || !unkData) return;
+  _resetPrintOverlay();
+  body.innerHTML = unkPrintHTML();
+  let style = document.getElementById('dynamic-print-page');
+  if (!style) { style = document.createElement('style'); style.id = 'dynamic-print-page'; document.head.appendChild(style); }
+  style.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+  requestAnimationFrame(() => { try { window.print(); } catch (e) { console.warn('print err', e); } });
 }
 
 // ---- 一括印刷（漢字特訓/知識の総完成。対象0問の単元はスキップ）----

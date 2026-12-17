@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>SapiX 国語</title>
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
   <!-- カテゴリ一覧画面 -->
@@ -24,6 +24,16 @@
       <h1 class="header-title" id="units-header-title">単元一覧</h1>
     </header>
     <div class="unit-list" id="unit-list"></div>
+  </div>
+
+  <!-- 知らなかった言葉の一覧（広尾の語彙・文脈で選ぶ） -->
+  <div id="screen-unknown" class="screen">
+    <header class="header">
+      <button class="btn-icon" id="btn-back-unknown">←</button>
+      <h1 class="header-title">🖍 知らなかった言葉</h1>
+      <button id="unk-print-btn" title="いまの一覧を印刷（A4縦）">🖨 印刷</button>
+    </header>
+    <div class="unit-list" id="unknown-list"></div>
   </div>
 
   <!-- 単元画面（問題/解答タブ + 正誤表 + ページ） -->
@@ -60,6 +70,6 @@
 
   <script src="kaisetsu_filter.js?v=2"></script>
 
-  <script src="app.js?v=57"></script>
+  <script src="app.js?v=58"></script>
 </body>
 </html>

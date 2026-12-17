@@ -705,3 +705,45 @@ body {
 .rand-del { margin-left: auto; border: none; background: none; font-size: 18px; padding: 4px 8px; cursor: pointer; opacity: 0.6; }
 .rand-bar.pick-bar-on { position: static; box-shadow: none; background: #f4f0ff; border-color: #d3c5f5; }
 .kaisetsu .rand-src { margin-left: 8px; color: #6e6e73; background: #f2f2f7; border-color: #d1d1d6; }
+
+/* ===== 知らなかった言葉の一覧（広尾の語彙・文脈で選ぶ 2026-12-17）===== */
+#unk-print-btn {
+  background: none; border: none; color: #007aff;
+  font-size: 14px; cursor: pointer; padding: 4px 10px; white-space: nowrap;
+}
+.unk-bar .btn-pick-toggle { border-color: #c98a00; color: #8a5a00; background: #fff8dc; }
+.unk-tools { margin-bottom: 12px; }
+.unk-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.unk-row .wsm-mode-btn { flex: 0 0 auto; padding: 8px 14px; }
+.unk-gap { width: 14px; }
+.unk-note { font-size: 14px; color: #3a3a3c; line-height: 1.6; }
+.unk-note b { font-size: 17px; }
+.unk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.unk-card { background: #fff; border-radius: 12px; padding: 10px 14px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); line-height: 1.6; }
+.unk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.unk-no { font-size: 13px; color: #8e8e93; min-width: 1.6em; }
+.unk-word { font-size: 21px; font-weight: 800; background: linear-gradient(transparent 58%, #ffe98a 58%); }
+.unk-yomi { font-size: 14px; color: #6e6e73; }
+.unk-at { margin-left: auto; font-size: 12px; color: #6e6e73; }
+.unk-at.many { color: #c0392b; font-weight: 700; }
+.unk-mean { font-size: 17px; margin-top: 4px; }
+.unk-ex { font-size: 15px; color: #1a4f8a; margin-top: 2px; }
+.unk-ex u { text-decoration: underline; text-decoration-color: #c0392b; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.unk-card.unk-hide { cursor: pointer; }
+.unk-card.unk-hide .unk-mean { border-radius: 6px; background: #e5e5ea; }
+.unk-card.unk-hide .unk-mean span { visibility: hidden; }
+@media print {
+  #print-overlay-body .unk-print .kp-title { font-size: 13pt; margin: 0 0 3mm; padding-bottom: 1.5mm; }
+  #print-overlay-body .unk-print table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; line-height: 1.4; color: #000; }
+  #print-overlay-body .unk-print thead { display: table-header-group; }
+  #print-overlay-body .unk-print tr { break-inside: avoid; page-break-inside: avoid; }
+  #print-overlay-body .unk-print th { font-size: 9pt; text-align: left; border-bottom: 1.2pt solid #333; padding: 0 1.5mm 1mm; }
+  #print-overlay-body .unk-print td { border-bottom: 0.5pt solid #888; padding: 1.6mm 1.5mm; vertical-align: middle; height: 8mm; }
+  #print-overlay-body .unk-print .c-no { width: 8mm; font-size: 8.5pt; color: #555; text-align: right; }
+  #print-overlay-body .unk-print .c-word { width: 40mm; }
+  #print-overlay-body .unk-print td.c-word b { font-size: 12.5pt; }
+  #print-overlay-body .unk-print td.c-word span { display: block; font-size: 8.5pt; color: #444; }
+  #print-overlay-body .unk-print .c-mean { width: 56mm; }
+  #print-overlay-body .unk-print .c-at { width: 13mm; font-size: 8.5pt; color: #444; }
+  #print-overlay-body .unk-print .c-ex u { text-underline-offset: 2pt; }
+}
