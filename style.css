@@ -523,6 +523,8 @@ body {
 .kaisetsu .dg-yomi { font-size:14px; color:var(--k-sub); }   /* 2026-10-18 言葉ナビ語彙カード: 読み */
 .kaisetsu .dg-parts { font-size:14.5px; color:var(--k-sub); }
 .kaisetsu .dg-mean { margin:4px 0 2px; }
+/* 外来語（HG-F）: 「日本語で言うと◯◯」を大きく（2026-12-24） */
+.kaisetsu b.dg-jp { font-size:23px; line-height:1.7; padding:0 6px; }
 .kaisetsu .dg-ex { color:#1a4f8a; }
 .kaisetsu .dg-ex u { text-decoration:underline; text-decoration-color:#c0392b; text-decoration-thickness:2px; text-underline-offset:3px; }
 .kaisetsu .dg-why { margin:2px 0 0 1.3em; text-indent:-1.3em; font-size:15.5px; color:#444; }
@@ -594,6 +596,7 @@ body {
   #print-overlay-body .kaisetsu-print .dg-kanji { font-size: 17pt; }
   #print-overlay-body .kaisetsu-print .dg-kanji em { color: #c0392b !important; text-decoration: none; }
   #print-overlay-body .kaisetsu-print .dg-parts { font-size: 9pt; }
+  #print-overlay-body .kaisetsu-print b.dg-jp { font-size: 13pt; }
   #print-overlay-body .kaisetsu-print .dg-ex { color: #1a4f8a !important; }
   #print-overlay-body .kaisetsu-print .dg-ex u { text-decoration: underline; text-decoration-color: #c0392b; text-decoration-thickness: 1.5pt; text-underline-offset: 2pt; }
   #print-overlay-body .kaisetsu-print .dg-why { font-size: 9.5pt; color: #444 !important; }
@@ -665,6 +668,7 @@ body {
 .kfit-in .dg-yomi, .kfit-in .dg-parts { font-size: .86em; color: #666; }
 .kfit-in b { font-weight: 800; color: #a4261a; background: linear-gradient(transparent 55%, #fff1a0 55%); padding: 0 .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .kfit-in .dg-ex { color: #1a4f8a; }
+.kfit-in b.dg-jp { font-size: 1.3em; }
 .kfit-in .dg-ex u { text-decoration: underline; text-decoration-color: #c0392b; text-decoration-thickness: .12em; text-underline-offset: .18em; }
 .kfit-in .dg-why { margin: .1em 0 0 1.3em; text-indent: -1.3em; font-size: .92em; color: #444; }
 .kfit-in .dg-why::before { content: "◆ "; color: #e0891a; }
