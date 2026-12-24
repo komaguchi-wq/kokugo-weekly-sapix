@@ -422,7 +422,7 @@ body {
   }
   /* ★2026-10-28 1画像=1枚を「用紙にぎりぎり収める」: .pg を印刷可能領域と同じ縦横比の箱にし（高さは幅から決まる＝
      用紙を A4/B4 どちらにしても印刷幅に追随・余白5mmのとき A4 200×287 と B4 247×354 はほぼ同比）、画像はその中に
-     contain で収める。縦横比は app.js _setPrintPageGeometry が向きごとに注入（縦 1000/1425・横 1000/690）。
+     contain で収める。縦横比は app.js _setPrintPageGeometry が向きごとに注入（縦 1000/1400・横 1000/690）。
      以前の「幅100%＋max-height 349mm」は A4 で縦長の画像（高さ 316mm）が次ページへ割れた */
   #print-overlay-body .pg {
     width: 100% !important;

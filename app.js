@@ -2374,7 +2374,9 @@ function _setPrintPageGeometry(img) {
   // ★2026-10-28 ページ箱 .pg の縦横比（幅/高さ）。印刷可能領域（余白5mm）は 縦: A4 200×287・B4 247×354（高さ/幅 1.435/1.433）
   // 横: A4 287×200・B4 354×247（0.697/0.698）。幅は用紙の印刷幅に追随するので、A4/B4 どちらでも同じ比で収まる。
   // 少し低め（縦 1.425・横 0.690）にして丸めで次ページへ落ちないようにする。画像は箱に contain（style.css .pg img）
-  const ratio = portrait ? '1000 / 1425' : '1000 / 690';
+  // ★2026-12-24 縦は 1425→1400: 印刷ダイアログの余白を「なし」にすると紙の比は 1.414 で、1.425 の箱は次ページへはみ出した
+  //   （A4 は余白3mm＝このプリンターの「最小」でもはみ出した）。1.400 なら余白 0mm から収まる。横 0.690 は余白 0〜8mm で収まる
+  const ratio = portrait ? '1000 / 1400' : '1000 / 690';
   let style = document.getElementById('dynamic-print-page');
   if (!style) {
     style = document.createElement('style');
