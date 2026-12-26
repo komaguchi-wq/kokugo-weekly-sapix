@@ -41,7 +41,9 @@ const CATEGORIES = [
     match: (u) => u.category === 'kanji-kaname' },
   // 言葉ナビ（上巻・下巻）: 漢字の要と同じ別紙式（1ページ=1単元・巻/章ごとにグループ・一括モードバー・解き直し）
   { id: 'kotoba', name: '言葉ナビ', icon: '📗', bulk: true, grouped: true,
-    match: (u) => u.category === 'kotoba-navi' },
+    // ★2026-12-26 ユーザー要望: 実践問題編（上巻13＋下巻42単元）は一覧に出さない＝章の ○／✕／未 の合計にも入れない
+    //   （実践問題が終わらないと章が全部うまらないのをやめる）。単元と正誤の記録は残してある（戻すときはこの条件を外すだけ）。
+    match: (u) => u.category === 'kotoba-navi' && !/^実践問題/.test(String(u.title)) },
   // 広尾の語彙（国語 大問二の形・自作プリント）: 1回=1単元・和語／慣用句／四字熟語ごとにグループ・対象は赤枠
   { id: 'hiroo', name: '広尾の語彙', icon: '🏫', bulk: true, grouped: true, pick: true, unknown: true, noun: '回',   // pick: 言葉ナビと同じ「選んで印刷」（問題・解答・解説）。解き直しシートは無し
     match: (u) => u.category === 'hiroo-goi' },
