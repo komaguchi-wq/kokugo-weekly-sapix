@@ -422,7 +422,7 @@ body {
   }
   /* ★2026-10-28 1画像=1枚を「用紙にぎりぎり収める」: .pg を印刷可能領域と同じ縦横比の箱にし（高さは幅から決まる＝
      用紙を A4/B4 どちらにしても印刷幅に追随・余白5mmのとき A4 200×287 と B4 247×354 はほぼ同比）、画像はその中に
-     contain で収める。縦横比は app.js _setPrintPageGeometry が向きごとに注入（縦 1000/1400・横 1000/690）。
+     contain で収める。縦横比は app.js _setPrintPageGeometry が向きごとに注入（縦 1000/1370・横 1000/660）。
      以前の「幅100%＋max-height 349mm」は A4 で縦長の画像（高さ 316mm）が次ページへ割れた */
   #print-overlay-body .pg {
     width: 100% !important;
@@ -637,11 +637,11 @@ body {
 .unit-card.picked .pick-check { background: #007aff; border-color: #007aff; }
 
 /* ===== ★2026-11-26 広尾の語彙の解説印刷（kfit）: 1回 = B4横の表裏1枚（2ページ）に必ず収める =====
-   ページ箱 .kfit-pg は幅100%・縦横比固定（画像印刷の .pg と同じ 1000/690）。中の寸法はすべて em、
+   ページ箱 .kfit-pg は幅100%・縦横比固定（画像印刷の .pg と同じ 1000/660・2026-12-29 余白「最小」＋ヘッダーとフッターでも1枚に収まる比）。中の寸法はすべて em、
    文字の大きさだけ箱の幅に対する cqw で決める ＝ 画面で測った改行・高さが、どの用紙幅でもそのまま再現される。
    カードの段への割りふりと文字の大きさは app.js kfitBuild が画面外で測って決める（@media print に入れない＝測定と印刷が同じ規則） */
 .kfit-measure { position: fixed; left: -30000px; top: 0; width: 1200px; visibility: hidden; pointer-events: none; }
-.kfit-pg { position: relative; width: 100%; aspect-ratio: 1000 / 690; container-type: inline-size; overflow: hidden; background: #fff;
+.kfit-pg { position: relative; width: 100%; aspect-ratio: 1000 / 660; container-type: inline-size; overflow: hidden; background: #fff;
   break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
 .kfit-pg:last-child { break-after: auto; page-break-after: auto; }
 .kfit-in { position: absolute; left: 1.2%; right: 1.2%; top: 1.4%; bottom: 1.2%; font-size: 1cqw; line-height: 1.55; color: #000;
