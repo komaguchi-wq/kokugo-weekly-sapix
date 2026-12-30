@@ -933,3 +933,5 @@ body {
   #print-overlay-body .unk-print .c-at { width: 13mm; font-size: 8.5pt; color: #444; }
   #print-overlay-body .unk-print .c-ex u { text-underline-offset: 2pt; }
 }
+
+.rand-bar .rand-scope { color: #0a58ca; font-size: 14px; }

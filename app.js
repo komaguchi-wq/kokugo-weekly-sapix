@@ -819,6 +819,8 @@ function updatePickCount(cat, list) {
     rb.hidden = !k;
     if (k) rb.textContent = reviewBtnLabel(cat, bf);
   });
+  const rbar = list.querySelector('.rand-bar');   // ランダムテストも選んだ範囲から出すので、開いていれば問数を直す
+  if (rbar && RAND_CFG[cat.id] && randUIOf(cat).open) { rbar.outerHTML = randBarHTML(cat); bindRandBar(cat, list); }
 }
 function togglePick(cat, card) {
   const pk = pickOf(cat), id = card.dataset.id;
@@ -1458,12 +1460,25 @@ function randExLoad() {
   if (randEx) return Promise.resolve(randEx);
   return _randExP || (_randExP = fetch('rand_ex.json?v=1').then((r) => r.json()).then((j) => (randEx = j)).catch((e) => { _randExP = null; throw e; }));
 }
+// ★2026-12-30 ユーザー要望: 範囲をしぼって（例: 漢字の要「細部ミスに注意すべき漢字」だけ）作るときは、その範囲の中から選ぶ。
+//   範囲 =「ページを選んで印刷」で選んでいるページ（解き直しシートと同じ reviewUnitsOf）。選んでいなければ今までどおり全部。
+//   → { n: 選んでいるページ数（0=全部）, label: 記録・画面に出す名前 }
+const randEsc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function randScope(cat) {
+  const pk = pickOf(cat);
+  if (!(pk.on && pk.sel.size)) return { n: 0, label: '' };
+  const noun = cat.noun || 'ページ';
+  const secs = pickSections(cat).filter((sc) => sc.units.some((x) => pk.sel.has(x.id)));
+  const all = secs.length === 1 && secs[0].units.every((x) => pk.sel.has(x.id));
+  const name = secs.length === 1 ? (cat.id === 'kaname' || !secs[0].week ? secs[0].name : `${secs[0].week}｜${secs[0].name}`) : '';
+  return { n: pk.sel.size, label: name ? (all ? name : `${name}の${pk.sel.size}${noun}`) : `選んだ${pk.sel.size}${noun}` };
+}
 // 出せる問題の一覧 [[単元ID, 小問キー], …]（本の順）
 function randPool(cat, line, form, excl) {
   const used = new Set();
   if (excl) randLoad(cat).batches.forEach((b) => b.sets.forEach((st) => st.forEach((it) => used.add(it[0] + '\u0001' + it[1]))));
   const out = [];
-  for (const u of unitsOf(cat)) {
+  for (const u of reviewUnitsOf(cat)) {   // ★2026-12-30 「ページを選んで印刷」で選んでいる間は、その範囲だけから（選択0＝全部）
     const unit = state.unitCache[u.id];
     if (!unit) continue;
     for (const k of targetKeys(unit, line)) {
@@ -1483,13 +1498,17 @@ function randBarHTML(cat) {
   const data = randLoad(cat);
   const seg = (name, val, label, on, dis) => `<button class="wsm-mode-btn${on ? ' active' : ''}" data-rand="${name}" data-val="${val}"${dis ? ' disabled' : ''}>${label}</button>`;
   const exReady = !!randEx;
+  const scope = randScope(cat);
   const rows = data.batches.map((b) => {
     const nq = b.sets.reduce((a, st) => a + st.length, 0);
-    return `<div class="rand-batch"><span class="rand-batch-name">${b.d}　${WSM_MODE_SHORT[b.line]}・${RAND_FORM[b.form]}・${nq}問</span>` +
+    return `<div class="rand-batch"><span class="rand-batch-name">${b.d}　${WSM_MODE_SHORT[b.line]}・${RAND_FORM[b.form]}・${nq}問${b.scope ? `・範囲: ${randEsc(b.scope)}` : ''}</span>` +
       b.sets.map((st, i) => `<button class="btn-bulk-print rand-set${b.done && b.done[i] ? ' done' : ''}" data-rand="set" data-id="${b.id}" data-si="${i}" title="${st.length}問">${i + 1}${b.done && b.done[i] ? ' ✓' : ''}</button>`).join('') +
       `<button class="rand-del" data-rand="del" data-id="${b.id}" title="このテストの記録を消す（○×は消えません）">🗑</button></div>`;
   }).join('');
   return `<div class="pick-bar pick-bar-on rand-bar">
+      <div class="rand-row"><span class="rand-label">範囲</span>
+        ${scope.n ? `<b class="rand-scope">${randEsc(scope.label)}</b><span class="rand-note">（上の「選んで印刷」で選んでいるページの中だけから出します）</span>`
+          : `全部<span class="rand-note">（範囲をしぼるときは、上の「☑ 選んで印刷」でページを選んでから作る）</span>`}</div>
       <div class="rand-row"><span class="rand-label">対象</span>
         ${seg('line', 'below50', `正答率50%未満（${cnt('below50', ui.form)}問）`, ui.line === 'below50')}
         ${seg('line', 'below67', `正答率66%未満（${cnt('below67', ui.form)}問）`, ui.line === 'below67')}</div>
@@ -1551,7 +1570,7 @@ function randCreate(cat) {
   }
   const now = new Date();
   const data = randLoad(cat);
-  data.batches.unshift({ id: 'r' + Date.now().toString(36), d: `${now.getMonth() + 1}/${now.getDate()}`, line: ui.line, form: ui.form, per: ui.per, sets });
+  data.batches.unshift({ id: 'r' + Date.now().toString(36), d: `${now.getMonth() + 1}/${now.getDate()}`, line: ui.line, form: ui.form, per: ui.per, sets, ...(randScope(cat).n ? { scope: randScope(cat).label } : {}) });
   data.batches = data.batches.slice(0, RAND_KEEP);
   randSave(cat, data);
   renderUnits();
