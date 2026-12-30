@@ -1782,7 +1782,7 @@ async function openRandSet(cat, batchId, si, btn) {
     const reviewItems = {};
     items.forEach((it, i) => { reviewItems[String(i + 1)] = { unitId: it.unitId, key: it.key }; });
     const unit = {
-      id: `${cat.id.toUpperCase()}-RAND`, title: `ランダムテスト ${b.d} ${si + 1}／${b.sets.length}（${modeLabel}・${RAND_FORM[b.form]}・${items.length}問）`,
+      id: `${cat.id.toUpperCase()}-RAND`, title: `ランダムテスト ${b.d} セット${si + 1}${b.sets.length > 1 ? `（全${b.sets.length}セット）` : ''}（${modeLabel}・${RAND_FORM[b.form]}・${items.length}問）`,   // 「1／2」は紙の「何枚目」とまぎらわしいので「セット1」（2026-12-30）
       category: (unitsOf(cat)[0] || {}).category || 'kanji-kaname', questionPages: qPages, answerPages: aPages,
       questionGroups: [{ head: '', labels: items.map((_, i) => String(i + 1)) }], reviewItems, print2up: false,
       randRef: { cat: cat.id, id: b.id, si },
