@@ -587,7 +587,8 @@ function renderUnits() {
       return 0;
     };
     // ★2026-12-30 冬期講習（week「冬期講習 第N回」）は後期の回のあとに並べる（文字コード順だと「冬」が「第」より前に来る）。
-    const lateRank = (w) => (/^冬期/.test(w) ? 1 : 0);
+    //   ★2026-12-30b 正月特訓（week「正月特訓 第N回」）は冬期講習のさらにあと。
+    const lateRank = (w) => (/^正月/.test(w) ? 2 : /^冬期/.test(w) ? 1 : 0);
     const weeks = Object.keys(groups).sort((a, b) => (lateRank(a) - lateRank(b)) || natCmp(a, b));
     for (const w of weeks) {
       const head = w.replace(/^志望校別特訓\s*/, '');  // カテゴリ名の重複を省く
