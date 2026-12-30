@@ -1083,6 +1083,20 @@ function reviewBtnLabel(cat, mode) {
 function _reviewCropQ(img, r) {   // 割合座標 → 元画像px
   return { sx: r[0] * img.width, sy: r[1] * img.height, sw: (r[2] - r[0]) * img.width, sh: (r[3] - r[1]) * img.height };
 }
+// ★2026-12-30 問題の切りぬき（ユーザー指摘「問題側は複数の問題が出ているのに、解答が1つしかない」）:
+//   言葉ナビの同音異義語・同訓異字・多義語・類義語・対義語・ことわざ（対／似た意味）は、紙面の1グループを数問が共有している。
+//   review[k].qp = [[sx0,sy0,sx1,sy1,dx],…]（上から縦に積む・dx=左端からのずれ）があれば、その小問の所だけを出す（scripts/random_test/build_qparts.py）。
+//   → { sw, sh, parts:[{sx,sy,sw,sh,dx,dy}] }（元画像px）。qp が無ければ q の1枚
+function _reviewQParts(img, rv) {
+  const src = rv.qp && rv.qp.length ? rv.qp : [[rv.q[0], rv.q[1], rv.q[2], rv.q[3], 0]];
+  let y = 0, w = 0;
+  const parts = src.map((p) => {
+    const o = { sx: p[0] * img.width, sy: p[1] * img.height, sw: (p[2] - p[0]) * img.width, sh: (p[3] - p[1]) * img.height, dx: (p[4] || 0) * img.width, dy: y };
+    y += o.sh; w = Math.max(w, o.dx + o.sw);
+    return o;
+  });
+  return { sw: w, sh: y, parts };
+}
 
 // 1枚（最大15問）の問題/解答キャンバスを描く
 function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, catName) {
@@ -1147,7 +1161,7 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
   //   ★2026-11-20 1枚に数単元が入るので、単元IDは列ごとに印字し、単元の変わり目に点線を引く
   const px0 = 2060, px1 = REVIEW_W - 40, ptop = cfg.qTop + 30, footH = 70;
   const pitch = (px1 - px0) / cfg.per;
-  const crops = items.map((it) => _reviewCropQ(it.qImg, it.unit.review[it.key].q));
+  const crops = items.map((it) => _reviewQParts(it.qImg, it.unit.review[it.key]));
   const maxH = Math.max(...crops.map((c) => c.sh)), maxW = Math.max(...crops.map((c) => c.sw));
   // cfg.sc あり（ランダムテスト）= 倍率は決め打ち・列の幅は問題ごと（randColW）。無し = 今までどおり等間隔
   const sc = cfg.sc || Math.min(1.6, (REVIEW_H - ptop - footH - 40) / maxH, (pitch - 10) / maxW);
@@ -1171,7 +1185,7 @@ function drawReviewSheet(items, pageNo, pageCount, modeLabel, withAnswers, cfg, 
       ctx.restore();
     }
     const dw = c.sw * sc, dh = c.sh * sc;
-    ctx.drawImage(items[i].qImg, c.sx, c.sy, c.sw, c.sh, cx - dw / 2, ptop, dw, dh);
+    c.parts.forEach((p) => ctx.drawImage(items[i].qImg, p.sx, p.sy, p.sw, p.sh, cx - dw / 2 + p.dx * sc, ptop + p.dy * sc, p.sw * sc, p.sh * sc));
   });
   // 出典（用紙の下端・横書き）: 「通し番号の範囲 単元ID 単元名」を単元ごとに。長いときは用紙の全幅まで使い、文字を小さくして1行に収める
   const srcs = [];
@@ -1547,7 +1561,7 @@ function randColW(sw, sc) { return Math.max(sw * sc + 26, 112); }
 // 本の問題: 1枚に入るだけ右から詰める（幅と、解答用紙のマスの数の両方で区切る）
 function randBookPages(items, cfg) {
   const availH = REVIEW_H - (cfg.qTop + 30) - 70 - 40, availW = (REVIEW_W - 40) - 2060;
-  const crops = items.map((it) => _reviewCropQ(it.qImg, it.unit.review[it.key].q));
+  const crops = items.map((it) => _reviewQParts(it.qImg, it.unit.review[it.key]));
   const sc = Math.min(cfg.maxSc, availH / Math.max(...crops.map((c) => c.sh)));
   const pages = [];
   let cur = [], w = 0;
