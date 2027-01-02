@@ -3,7 +3,7 @@
  "week": "性格・態度の言葉（言葉ナビ・意味を選ぶ）",
  "category": "hiroo-goi",
  "imageBase": "https://komaguchi-wq.github.io/kokugo-weekly-sapix-images-03/",
- "hasSolved": false,
+ "hasSolved": true,
  "print2up": false,
  "title": "性格 6",
  "tag": "第6回・10問・性格・態度・短所の言葉",
@@ -17,6 +17,10 @@
   {
    "full": "units/HG-S06/ap_1.jpg",
    "small": "units/HG-S06/ap_1_small.jpg"
+  },
+  {
+   "full": "units/HG-S06/solved_2026-12-31_01.jpg",
+   "small": "units/HG-S06/solved_2026-12-31_01_small.jpg"
   }
  ],
  "questionGroups": [
